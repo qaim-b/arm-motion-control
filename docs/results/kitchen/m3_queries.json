@@ -1,0 +1,21 @@
+{
+"generated_by": "bench/m3_queries",
+"scene": "seed-0 kitchen scene, 25 obstacles (8 grocery items)",
+"queries": 1000,
+"query_seed": 3,
+"margin_m": 0.01,
+"time_limit_s": 1,
+"solved": 1000,
+"success_rate": 1,
+"required_success_rate": 0.98,
+"status_counts": {"success": 1000, "invalid start": 0, "no valid goal": 0, "timeout": 0, "iteration limit": 0},
+"solved_by_direct_edge": 535,
+"planning_time_ms_all_queries": {"median": 0.591599, "p95": 3.14306, "max": 26.7725},
+"planning_time_ms_solved": {"median": 0.591599, "p95": 3.14306, "max": 26.7725},
+"iterations_solved": {"median": 0, "p95": 131},
+"shortcut_time_ms": {"median": 0.000735, "p95": 16.9168},
+"shortcut_length_ratio": {"median": 1, "p95": 1},
+"dense_check": {"resolution_m": 0.001, "paths_checked": 2000, "samples": 16122771, "queries_with_a_colliding_path": 0, "min_clearance_m": 0.00992172},
+"retry_info": {"retry_limit_s": 0, "failed_queries_solved_on_retry": 0},
+"wall_time_s": 57.0231
+}

@@ -1,0 +1,6 @@
+M3 acceptance, random queries (bench/m3_queries)
+PASS  RRT-Connect, 1000 seeded queries in the seed-0 kitchen scene (8 grocery items; start/goal uniform in the joint limits, clearance > 1 cm): 1000 solved within 1.0 s = 1.0000 (need >= 0.98); planning time median 0.59 ms, p95 3.14 ms, max 26.8 ms (all queries); 535 solved by the direct edge
+PASS  Dense 1 mm check (margin 0) of every returned path, raw and shortcut: 0 of 2000 paths collide; 16122771 samples, min clearance 0.0099 m
+info  Shortcutting (150 attempts): time median 0.0 ms, p95 16.9 ms; length after/before median 1.000
+info  Wall time 57.0 s (single thread)
+Overall: PASS

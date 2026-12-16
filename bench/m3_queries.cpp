@@ -188,12 +188,12 @@ int main(int argc, char** argv) {
 
   std::ostringstream json;
   json.precision(6);
-  json << "{\n\"generated_by\": \"bench/m3_queries\",\n\"scene\": \"seed-0 cell, "
+  json << "{\n\"generated_by\": \"bench/m3_queries\",\n\"scene\": \"seed-0 kitchen scene, "
        << checker.numObstacles() << " obstacles (" << cell.box_ids.size()
-       << " boxes)\",\n\"queries\": " << n << ",\n\"query_seed\": 3,\n\"margin_m\": " << margin
-       << ",\n\"time_limit_s\": " << time_limit << ",\n\"solved\": " << solved
-       << ",\n\"success_rate\": " << rate << ",\n\"required_success_rate\": 0.98"
-       << ",\n\"status_counts\": {";
+       << " grocery items)\",\n\"queries\": " << n
+       << ",\n\"query_seed\": 3,\n\"margin_m\": " << margin << ",\n\"time_limit_s\": " << time_limit
+       << ",\n\"solved\": " << solved << ",\n\"success_rate\": " << rate
+       << ",\n\"required_success_rate\": 0.98" << ",\n\"status_counts\": {";
   for (std::size_t s = 0; s < status_count.size(); ++s) {
     json << (s ? ", " : "") << "\"" << planning::toString(static_cast<planning::PlanStatus>(s))
          << "\": " << status_count[s];
@@ -222,11 +222,11 @@ int main(int argc, char** argv) {
   char buf[2048];
   std::string txt = "M3 acceptance, random queries (bench/m3_queries)\n";
   std::snprintf(buf, sizeof(buf),
-                "%s  RRT-Connect, %d seeded queries in the 12-box cell (start/goal uniform in "
-                "the joint limits, clearance > %.0f cm): %d solved within %.1f s = %.4f (need "
-                ">= 0.98); planning time median %.2f ms, p95 %.2f ms, max %.1f ms (all "
-                "queries); %d solved by the direct edge\n",
-                verdict(rate_pass), n, 100 * margin, solved, time_limit, rate,
+                "%s  RRT-Connect, %d seeded queries in the seed-0 kitchen scene (%zu grocery "
+                "items; start/goal uniform in the joint limits, clearance > %.0f cm): %d solved "
+                "within %.1f s = %.4f (need >= 0.98); planning time median %.2f ms, p95 %.2f ms, "
+                "max %.1f ms (all queries); %d solved by the direct edge\n",
+                verdict(rate_pass), n, cell.box_ids.size(), 100 * margin, solved, time_limit, rate,
                 1e3 * percentile(all_times, 0.5), 1e3 * percentile(all_times, 0.95),
                 1e3 * percentile(all_times, 1.0), direct);
   txt += buf;

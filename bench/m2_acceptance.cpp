@@ -124,7 +124,7 @@ int main(int argc, char** argv) {
   const testing::DistanceCheck dist = testing::checkDistances(n_pairs, 2);
   const double dist_s = secondsSince(t0);
 
-  // 3. Timing in the seed-0 cell (12 boxes).
+  // 3. Timing in the seed-0 kitchen scene (8 grocery items).
   sim::ScenarioConfig config;
   const sim::Simulation sim = sim::Simulation::create(config);
   const sim::CellCollisionModel cell = sim::makeCellCollisionModel(sim.model(), sim.scenario());
@@ -182,9 +182,9 @@ int main(int argc, char** argv) {
   std::ostringstream json;
   json.precision(6);
   json << "{\n\"generated_by\": \"bench/m2_acceptance\",\n\"distance\": " << testing::toJson(dist)
-       << ",\n\"full_robot_check\": {\"scene\": \"seed-0 cell, " << checker.numObstacles()
+       << ",\n\"full_robot_check\": {\"scene\": \"seed-0 kitchen scene, " << checker.numObstacles()
        << " obstacles (" << cell.box_ids.size()
-       << " boxes)\", \"robot_parts\": " << checker.numParts()
+       << " grocery items)\", \"robot_parts\": " << checker.numParts()
        << ", \"limit_us\": " << time_limit_us << ", \"includes_forward_kinematics\": true"
        << ",\n  \"collision_free_configs_margin_0\": " << toJson(free0)
        << ",\n  \"collision_free_configs_margin_1cm\": " << toJson(free1)
@@ -236,13 +236,13 @@ int main(int argc, char** argv) {
                 verdict(dist.agreementPass()), dist.total.agree, dist.total.decided,
                 dist.agreement(), dist.required_agreement);
   txt += buf;
-  std::snprintf(buf, sizeof(buf),
-                "%s  Full-robot check (FK + %d parts vs %d obstacles incl. %zu boxes + self "
-                "pairs) on collision-free configs: mean %.2f us, p50 %.2f, p99 %.2f (margin 0); "
-                "mean %.2f us, p99 %.2f (margin 1 cm); limit %.0f us mean\n",
-                verdict(timing_pass), checker.numParts(), checker.numObstacles(),
-                cell.box_ids.size(), free0.mean_us, free0.p50_us, free0.p99_us, free1.mean_us,
-                free1.p99_us, time_limit_us);
+  std::snprintf(
+      buf, sizeof(buf),
+      "%s  Full-robot check (FK + %d parts vs %d obstacles incl. %zu grocery items + self "
+      "pairs) on collision-free configs: mean %.2f us, p50 %.2f, p99 %.2f (margin 0); "
+      "mean %.2f us, p99 %.2f (margin 1 cm); limit %.0f us mean\n",
+      verdict(timing_pass), checker.numParts(), checker.numObstacles(), cell.box_ids.size(),
+      free0.mean_us, free0.p50_us, free0.p99_us, free1.mean_us, free1.p99_us, time_limit_us);
   txt += buf;
   std::snprintf(
       buf, sizeof(buf),

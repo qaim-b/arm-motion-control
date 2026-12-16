@@ -1,0 +1,23 @@
+M2 acceptance (bench/m2_acceptance)
+PASS  Distance vs MuJoCo mj_geomDistance: max error 2.331e-15 m over 90439 pairs MuJoCo reports separated (of 100000 random pairs; tol 1e-4); max error vs brute force 9.992e-16 m [3.5 s]
+        sphere-sphere     16650 pairs,  15965 separated, max err vs MuJoCo 0.000e+00 m, vs brute force 0.000e+00 m, yes/no agree 16637/16637
+        sphere-capsule    16758 pairs,  15821 separated, max err vs MuJoCo 4.441e-16 m, vs brute force 4.441e-16 m, yes/no agree 16734/16734
+        sphere-box        16798 pairs,  15156 separated, max err vs MuJoCo 0.000e+00 m, vs brute force 0.000e+00 m, yes/no agree 16772/16772
+        capsule-capsule   16504 pairs,  15330 separated, max err vs MuJoCo 2.220e-16 m, vs brute force 4.441e-16 m, yes/no agree 16487/16487
+        capsule-box       16516 pairs,  14517 separated, max err vs MuJoCo 2.331e-15 m, vs brute force 9.992e-16 m, yes/no agree 16493/16493
+        box-box           16774 pairs,  13650 separated, max err vs MuJoCo 3.331e-16 m, vs brute force 6.661e-16 m, yes/no agree 16740/16740
+PASS  Yes/no agreement with MuJoCo where |d| > 1 mm: 99863/99863 = 1.000000 (need >= 0.9999)
+PASS  Full-robot check (FK + 12 parts vs 25 obstacles incl. 8 grocery items + self pairs) on collision-free configs: mean 1.67 us, p50 1.43, p99 2.91 (margin 0); mean 1.79 us, p99 3.19 (margin 1 cm); limit 20 us mean
+info  Same check on uniformly random configs (28.9 % collision-free, early exits): mean 2.06 us, p99 3.33 us
+info  Robot body pairs over 20000 random configs (contact rate, min/max distance): see m2_self_pairs.csv
+        allowed base      - shoulder  contact 100.0 %, distance -0.0481 .. -0.0481 m
+        allowed shoulder  - upper_arm contact 100.0 %, distance -0.0487 .. -0.0487 m
+        allowed upper_arm - forearm   contact 100.0 %, distance -0.0881 .. -0.0858 m
+        allowed forearm   - wrist_1   contact 100.0 %, distance -0.0494 .. -0.0490 m
+        allowed wrist_1   - wrist_2   contact 100.0 %, distance -0.0285 .. -0.0285 m
+        allowed wrist_1   - wrist_3   contact   0.0 %, distance 0.0021 .. 0.0161 m
+        allowed wrist_1   - tool      contact   0.0 %, distance 0.0331 .. 0.0490 m
+        allowed wrist_2   - wrist_3   contact 100.0 %, distance -0.0589 .. -0.0583 m
+        allowed wrist_2   - tool      contact 100.0 %, distance -0.0157 .. -0.0157 m
+        allowed wrist_3   - tool      contact 100.0 %, distance -0.0404 .. -0.0404 m
+Overall: PASS

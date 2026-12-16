@@ -1,0 +1,19 @@
+planned 8 items in 0.39 s: 49 segments, 0 deferrals
+timed 146.6 s: approach 42.8 s (58 runs) descend 7.5 s (8 runs) lift 12.4 s (8 runs) transfer 53.6 s (83 runs) place 7.5 s (8 runs) retreat 7.5 s (8 runs) return 7.5 s (12 runs)
+simulated 146.65 s in 146646 steps, wall 10.87 s (13.5x real time)
+max joint tracking error 0.0191 rad, max TCP error 0.0232 m
+steps with the arm touching anything but the handled item: 0
+steps with the held item touching anything during transfers: 22
+  rice_bag_03 - counter
+max drift of items waiting on the counter: 0.0012 m (milk_carton_02)
+max item rest error vs planned shelf pose: 0.0093 m (cracker_box_04)
+  milk_carton_02   level 1 spot 3  rest error 0.0044 m
+  milk_carton_00   level 1 spot 1  rest error 0.0026 m
+  porridge_oats_01 level 1 spot 2  rest error 0.0030 m
+  coffee_bag_06    level 1 spot 0  rest error 0.0028 m
+  cracker_box_05   level 1 spot 4  rest error 0.0038 m
+  cracker_box_07   level 1 spot 5  rest error 0.0032 m
+  cracker_box_04   level 0 spot 5  rest error 0.0093 m
+  rice_bag_03      level 0 spot 3  rest error 0.0092 m
+tree: transfer of rice_bag_03, 142 edges
+wrote /ws/build/arm-motion-control/run/run_seed0.csv (146647 rows), /ws/build/arm-motion-control/run/m0_pd_seed0.csv, /ws/build/arm-motion-control/run/extras_seed0.json, /ws/build/arm-motion-control/run/cell_seed0.mjb, /ws/build/arm-motion-control/run/scenario_seed0.json
