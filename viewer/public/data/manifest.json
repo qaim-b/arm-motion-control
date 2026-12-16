@@ -1,0 +1,14 @@
+{
+ "format": "amc-viewer-manifest",
+ "version": 1,
+ "scenarios": [
+  {
+   "id": "seed0",
+   "title": "Waypoint run, seed 0",
+   "description": "Seeded cell with 12 items. The arm moves from home to above the top item, back home, to above the place table and home again, on the M0 joint PD controller without gravity compensation. No grasp yet: planning, time-optimal timing and model-based control arrive in later milestones.",
+   "bundle": "seed0/bundle.json",
+   "duration": 9.0,
+   "gzipBytes": 1588470
+  }
+ ]
+}
