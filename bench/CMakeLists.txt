@@ -13,3 +13,9 @@ amc_add_bench_tool(m1_acceptance m1_acceptance.cpp)
 amc_add_bench_tool(numeric_ik_sweep numeric_ik_sweep.cpp)
 amc_add_bench_tool(bench_kinematics bench_kinematics.cpp)
 target_link_libraries(bench_kinematics PRIVATE benchmark::benchmark)
+
+# M4/M5
+amc_add_bench_tool(m4_acceptance m4_acceptance.cpp)
+target_link_libraries(m4_acceptance PRIVATE amc_dynamics_test_support)
+amc_add_bench_tool(bench_dynamics bench_dynamics.cpp)
+target_link_libraries(bench_dynamics PRIVATE amc_dynamics_test_support benchmark::benchmark)

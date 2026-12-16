@@ -27,4 +27,7 @@ echo "== timing benchmarks -> $out/m1_benchmarks.{txt,json}"
     --benchmark_out="$out/m1_benchmarks.json" --benchmark_out_format=json
 } 2>&1 | tee "$out/m1_benchmarks.txt"
 
+echo "== M4 dynamics + M5 TOPP-RA (bench/run_m4_m5.sh)"
+AMC_BUILD_DIR="$build" bench/run_m4_m5.sh || status=$?
+
 exit "$status"

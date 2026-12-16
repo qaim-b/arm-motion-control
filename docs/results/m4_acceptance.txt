@@ -1,0 +1,5 @@
+M4 acceptance (bench/m4_acceptance, 10000 samples each; q uniform in limits, |qd| <= pi rad/s, |qdd| <= 20 rad/s^2)
+PASS  RNEA vs mj_inverse (nominal, payload 0.0 kg): max |tau - tau_mj| 3.126e-13 N m (tol 1e-06; largest |tau| 157.1 N m, max relative error 7.26e-14) [0.0 s]
+PASS  RNEA vs mj_inverse (payload_4kg, payload 4.0 kg): max |tau - tau_mj| 7.958e-13 N m (tol 1e-06; largest |tau| 348.1 N m, max relative error 7.82e-14) [0.0 s]
+PASS  CRBA vs mj_fullM (nominal): max |M - M_mj| 1.021e-14 (tol 1e-09); max |M - M^T| 0.0e+00; eigenvalues in [0.1002, 4.4546], Cholesky failures 0; max |M e_j - RNEA column| 2.66e-15 [0.1 s]
+PASS  CRBA vs mj_fullM (payload_4kg): max |M - M_mj| 2.487e-14 (tol 1e-09); max |M - M^T| 0.0e+00; eigenvalues in [0.1058, 12.2966], Cholesky failures 0; max |M e_j - RNEA column| 5.33e-15 [0.1 s]
