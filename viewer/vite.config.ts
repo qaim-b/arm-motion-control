@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite';
 
-// GitHub Pages serves the repository at /<repo>/. VIEWER_BASE overrides it (e.g. "/" or "./").
-export default defineConfig(({ command }) => ({
-  base: process.env.VIEWER_BASE ?? (command === 'build' ? '/arm-motion-control/' : '/'),
+// GitHub Pages serves the repository at /<repo>/. The build and `vite preview` (whose command is
+// also 'serve') use that path, so preview serves exactly what Pages will; the dev server uses /.
+// VIEWER_BASE overrides it (e.g. "/" or "./").
+export default defineConfig(({ command, isPreview }) => ({
+  base: process.env.VIEWER_BASE ?? (command === 'build' || isPreview ? '/arm-motion-control/' : '/'),
   build: {
     target: 'es2022',
     outDir: 'dist',

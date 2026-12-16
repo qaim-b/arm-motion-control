@@ -218,6 +218,8 @@ document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target as HTMLElement;
   if (t.closest('input, select, textarea, [contenteditable="true"]')) return;
+  // Space on a focused button activates that button; it must not also toggle playback.
+  if (e.key === ' ' && t.closest('button, a[href], summary, [role="button"]')) return;
   if (!store) return;
   let handled = true;
   switch (e.key) {
