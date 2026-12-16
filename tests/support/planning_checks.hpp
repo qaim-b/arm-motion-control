@@ -39,16 +39,20 @@ struct PlanCheck {
   double min_clearance = 1e9;        ///< m, over all dense samples
   int cartesian_branch_changes = 0;  ///< Cartesian segments whose waypoints change IK branch
   double max_cartesian_step = 0;     ///< rad, largest joint change between Cartesian waypoints
-  int structure_errors = 0;          ///< wrong segment order / actions / missing boxes
+  int structure_errors = 0;          ///< wrong segment order / actions / missing items
+  int placement_errors = 0;  ///< item off its board, too tall for it, in a taken spot, too close
   std::string first_error;
   [[nodiscard]] bool pass() const {
-    return colliding_segments == 0 && cartesian_branch_changes == 0 && structure_errors == 0;
+    return colliding_segments == 0 && cartesian_branch_changes == 0 && structure_errors == 0 &&
+           placement_errors == 0;
   }
 };
 
 /// Re-check a pick-place plan: every segment densely with sceneChecker(...), Cartesian segments
-/// on one branch, and the segment structure (approach, descend+grasp, lift, transfer,
-/// place+release, retreat per box, every box exactly once).
+/// on one branch, the segment structure (approach, descend+grasp, lift, transfer,
+/// place+release, retreat per item, every item exactly once), and where the items end up: each
+/// on a shelf level it fits (headroom), within its board, upright, 0-1 cm above it, one item per
+/// spot and at least kShelfSpotGap from its neighbours.
 [[nodiscard]] PlanCheck checkPickPlacePlan(const planning::PickPlacePlan& plan,
                                            const collision::CollisionChecker& cell,
                                            std::span<const int> box_ids,

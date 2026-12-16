@@ -1,5 +1,5 @@
-// Pick-place sequencer. ctest plans a 4-box scenario (Debug/sanitizer friendly); the PLAN's
-// full 12-box sequence on 20 seeds runs in bench/m3_sequence.
+// Pick-place sequencer. ctest plans a 4-item scenario (Debug/sanitizer friendly); the PLAN's
+// full sequence on 20 seeds runs in bench/m3_sequence.
 
 #include <iostream>
 
@@ -15,7 +15,7 @@
 namespace amc::planning {
 namespace {
 
-TEST(PickOrder, AlwaysTheHighestFreeBox) {
+TEST(PickOrder, AlwaysTheTallestItemLeft) {
   sim::ScenarioConfig config;
   const sim::Simulation sim = sim::Simulation::create(config);
   const sim::Scenario& s = sim.scenario();
@@ -24,13 +24,32 @@ TEST(PickOrder, AlwaysTheHighestFreeBox) {
   std::vector<bool> gone(s.boxes.size(), false);
   for (int box : order) {
     const sim::BoxSpec& b = s.boxes[static_cast<std::size_t>(box)];
+    EXPECT_FALSE(gone[static_cast<std::size_t>(box)]);
     for (std::size_t j = 0; j < s.boxes.size(); ++j) {
       if (gone[j] || static_cast<int>(j) == box) continue;
-      EXPECT_LE(s.boxes[j].topCenter().z(), b.topCenter().z() + 1e-12);  // nothing higher left
-      EXPECT_FALSE(s.boxes[j].column == b.column && s.boxes[j].layer > b.layer);  // uncovered
+      EXPECT_LE(s.boxes[j].topCenter().z(), b.topCenter().z() + 1e-12);  // nothing taller left
     }
     gone[static_cast<std::size_t>(box)] = true;
   }
+}
+
+// Heavy items go on the lowest shelf they fit, light ones on the highest; tall items only fit
+// the shelf with the headroom.
+TEST(ShelfChoice, HeavyLowLightHighTallOnlyWhereTheyFit) {
+  sim::ScenarioConfig config;
+  const sim::Simulation sim = sim::Simulation::create(config);
+  sim::Scenario s = sim.scenario();
+  ASSERT_EQ(s.cell.shelves.size(), 2U);
+  s.boxes.resize(3);
+  s.boxes[0].size = Vector3(0.17, 0.10, 0.06);  // flat and heavy (rice)
+  s.boxes[0].mass = 1.0;
+  s.boxes[1].size = Vector3(0.13, 0.075, 0.075);  // flat and light (tea)
+  s.boxes[1].mass = 0.15;
+  s.boxes[2].size = Vector3(0.07, 0.07, 0.20);  // tall and heavy (milk)
+  s.boxes[2].mass = 1.05;
+  EXPECT_EQ(shelfPreference(s, 0, 0.45), (std::vector<int>{0, 1}));
+  EXPECT_EQ(shelfPreference(s, 1, 0.45), (std::vector<int>{1, 0}));
+  EXPECT_EQ(shelfPreference(s, 2, 0.45), (std::vector<int>{1}));
 }
 
 TEST(PickPlace, FourBoxSequencePlansAndPassesTheDenseCheck) {
@@ -68,11 +87,13 @@ TEST(PickPlace, FourBoxSequencePlansAndPassesTheDenseCheck) {
         EXPECT_LE(((end * b.tool_T_box).translation() - spec.pose.translation()).norm(), 1e-9);
       }
       if (s.kind == SegmentKind::kPlace) {
-        // Box (via the grasp) at the place pose: bottom 2 mm above the belt.
+        // Item (via the grasp) at the place pose: bottom 2 mm above its shelf board.
         const Pose box = end * b.tool_T_box;
         EXPECT_LE((box.translation() - b.place_pose.translation()).norm(), 1e-9);
         const double bottom = box.translation().z() - 0.5 * spec.size.z();
-        EXPECT_NEAR(bottom - sim.scenario().cell.place_top.translation().z(), 0.002, 1e-9);
+        const sim::ShelfLevel& level =
+            sim.scenario().cell.shelves.at(static_cast<std::size_t>(b.place_level));
+        EXPECT_NEAR(bottom - level.top.translation().z(), 0.002, 1e-9);
       }
     }
   }

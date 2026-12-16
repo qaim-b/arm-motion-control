@@ -1,10 +1,12 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <amc/kinematics/forward_kinematics.hpp>
 #include <amc/kinematics/ur_analytic_ik.hpp>
@@ -54,6 +56,12 @@ Pose staticBodyPose(const mjModel& m, int body) {
     T = poseFromPosQuat(m.body_pos + 3 * b, m.body_quat + 4 * b) * T;
   }
   return T;
+}
+
+// World pose of a geom on a static body.
+Pose staticGeomPose(const mjModel& m, int g) {
+  return staticBodyPose(m, m.geom_bodyid[g]) *
+         poseFromPosQuat(m.geom_pos + 3 * g, m.geom_quat + 4 * g);
 }
 
 void addBoxes(mjSpec* spec, const Scenario& scenario) {
@@ -107,7 +115,7 @@ JointVector homeConfiguration() noexcept {
   return q;
 }
 
-BoxAcceptor topDownGraspAcceptor(const RobotModel& robot, double min_margin) {
+BoxAcceptor topDownGraspAcceptor(const RobotModel& robot, double min_margin, double pre_grasp) {
   // The solver keeps a pointer to its model, so both live together in one shared object.
   struct Checker {
     explicit Checker(const RobotModel& r) : model(r), ik(model) {}
@@ -115,46 +123,116 @@ BoxAcceptor topDownGraspAcceptor(const RobotModel& robot, double min_margin) {
     UrAnalyticIk ik;
   };
   auto checker = std::make_shared<const Checker>(robot);
-  return [checker, min_margin](const BoxSpec& box) {
-    for (const IkSolution& s : checker->ik.solve(box.topDownGrasp())) {
+  const auto reachable = [checker, min_margin](const Pose& tool) {
+    for (const IkSolution& s : checker->ik.solve(tool)) {
       if (!s.within_limits) continue;
       const UrSingularityMeasures m = checker->ik.singularity(s.q);
       if (std::min({m.wrist, m.elbow, m.shoulder}) > min_margin) return true;
     }
     return false;
   };
+  return [reachable, pre_grasp](const BoxSpec& box) {
+    return reachable(box.topDownGrasp()) && reachable(box.topDownGrasp(pre_grasp));
+  };
 }
 
 CellGeometry readCellGeometry(const mjModel& m) {
   CellGeometry cell;
-  const int pallet = requireId(m, mjOBJ_BODY, "pallet");
-  const int deck = requireId(m, mjOBJ_GEOM, "pallet_deck");
-  if (m.geom_bodyid[deck] != pallet || m.geom_type[deck] != mjGEOM_BOX) {
-    fail("'pallet_deck' must be a box geom of body 'pallet'");
-  }
-  const Pose world_T_deck =
-      staticBodyPose(m, pallet) * poseFromPosQuat(m.geom_pos + 3 * deck, m.geom_quat + 4 * deck);
-  cell.pallet_top = world_T_deck;
-  cell.pallet_top.translation() = world_T_deck * Vector3(0, 0, m.geom_size[3 * deck + 2]);
-  cell.pallet_half_x = m.geom_size[3 * deck];
-  cell.pallet_half_y = m.geom_size[3 * deck + 1];
-
-  const int belt = requireId(m, mjOBJ_GEOM, "table_belt");
-  if (m.geom_type[belt] != mjGEOM_BOX) fail("'table_belt' must be a box geom");
-  const Pose world_T_belt = staticBodyPose(m, m.geom_bodyid[belt]) *
-                            poseFromPosQuat(m.geom_pos + 3 * belt, m.geom_quat + 4 * belt);
-  cell.place_top = world_T_belt;
-  cell.place_top.translation() = world_T_belt * Vector3(0, 0, m.geom_size[3 * belt + 2]);
-  cell.place_half_x = m.geom_size[3 * belt];
-  cell.place_half_y = m.geom_size[3 * belt + 1];
-
   const RobotModel robot = RobotModel::fromMujoco(m);
   FkResult fk;
   forwardKinematics(robot, JointVector::Zero(), fk);
   std::array<Vector3, kNumJoints> axes;
   std::array<Vector3, kNumJoints> anchors;
   jointAxesWorld(robot, fk, axes, anchors);
+  cell.robot_axis = anchors[0];
   cell.shoulder_center = anchors[0] + (anchors[1] - anchors[0]).dot(axes[0]) * axes[0];
+
+  // Counter top: the items' support.
+  const int counter = requireId(m, mjOBJ_GEOM, "counter_top");
+  if (m.geom_type[counter] != mjGEOM_BOX) fail("'counter_top' must be a box geom");
+  cell.counter = "counter_top";
+  cell.counter_top = staticGeomPose(m, counter);
+  cell.counter_top.translation() = cell.counter_top * Vector3(0, 0, m.geom_size[3 * counter + 2]);
+
+  // Staging area: a box site on the counter.
+  const int staging = requireId(m, mjOBJ_SITE, "staging_area");
+  if (m.site_type[staging] != mjGEOM_BOX) fail("'staging_area' must be a box site");
+  cell.staging = staticBodyPose(m, m.site_bodyid[staging]) *
+                 poseFromPosQuat(m.site_pos + 3 * staging, m.site_quat + 4 * staging);
+  cell.staging_half_x = m.site_size[3 * staging];
+  cell.staging_half_y = m.site_size[3 * staging + 1];
+
+  // Static, non-robot box geoms with their world AABBs, for the shelves' headroom.
+  struct StaticBox {
+    int geom;
+    Vector3 lo;
+    Vector3 hi;
+  };
+  std::vector<StaticBox> boxes;
+  const int robot_root = robot.mjBaseBodyId();
+  for (int g = 0; g < static_cast<int>(m.ngeom); ++g) {
+    if (m.geom_type[g] != mjGEOM_BOX) continue;
+    const int body = m.geom_bodyid[g];
+    bool in_robot = false;
+    bool moving = false;
+    for (int b = body; b != 0; b = m.body_parentid[b]) {
+      in_robot = in_robot || b == robot_root;
+      moving = moving || m.body_jntnum[b] != 0;
+    }
+    if (in_robot || moving) continue;
+    const Pose T = staticGeomPose(m, g);
+    const Vector3 half(m.geom_size[3 * g], m.geom_size[3 * g + 1], m.geom_size[3 * g + 2]);
+    const Vector3 extent = T.linear().cwiseAbs() * half;
+    boxes.push_back({g, T.translation() - extent, T.translation() + extent});
+  }
+
+  // Shelf levels: every box geom named shelf_board_*.
+  const std::string prefix = "shelf_board_";
+  for (const StaticBox& box : boxes) {
+    const char* raw = mj_id2name(&m, mjOBJ_GEOM, box.geom);
+    const std::string name = raw != nullptr ? raw : "";
+    if (name.compare(0, prefix.size(), prefix) != 0) continue;
+    const Pose T = staticGeomPose(m, box.geom);
+    if (std::abs(T.linear()(2, 2)) < 1.0 - 1e-9) fail("shelf board '" + name + "' is not level");
+    const mjtNum* size = m.geom_size + 3 * box.geom;
+    // The open front is the board edge facing the robot: the horizontal box axis that points
+    // most towards the robot's axis.
+    const Vector3 to_robot = Vector3(cell.robot_axis.x() - T.translation().x(),
+                                     cell.robot_axis.y() - T.translation().y(), 0.0);
+    Vector3 front = Vector3::Zero();
+    double front_half = 0;
+    double width_half = 0;
+    double best = -1e300;
+    for (int axis = 0; axis < 2; ++axis) {
+      for (const double sign : {1.0, -1.0}) {
+        const Vector3 a = sign * T.linear().col(axis);
+        if (a.dot(to_robot) > best) {
+          best = a.dot(to_robot);
+          front = a;
+          front_half = size[axis];
+          width_half = size[1 - axis];
+        }
+      }
+    }
+    Pose top = Pose::Identity();
+    top.linear().col(1) = front;
+    top.linear().col(2) = Vector3::UnitZ();
+    top.linear().col(0) = front.cross(Vector3::UnitZ());
+    top.translation() = Vector3(T.translation().x(), T.translation().y(), box.hi.z());
+    // Headroom: the lowest static box above the top face whose footprint overlaps the board's.
+    double headroom = std::numeric_limits<double>::infinity();
+    for (const StaticBox& other : boxes) {
+      if (other.geom == box.geom || other.lo.z() < box.hi.z() - 1e-9) continue;
+      const bool overlaps = other.lo.x() < box.hi.x() - 1e-9 && other.hi.x() > box.lo.x() + 1e-9 &&
+                            other.lo.y() < box.hi.y() - 1e-9 && other.hi.y() > box.lo.y() + 1e-9;
+      if (overlaps) headroom = std::min(headroom, other.lo.z() - box.hi.z());
+    }
+    cell.shelves.push_back(makeShelfLevel(name, top, width_half, front_half, headroom));
+  }
+  std::stable_sort(cell.shelves.begin(), cell.shelves.end(),
+                   [](const ShelfLevel& a, const ShelfLevel& b) {
+                     return a.top.translation().z() < b.top.translation().z();
+                   });
   return cell;
 }
 

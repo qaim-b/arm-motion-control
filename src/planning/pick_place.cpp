@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <limits>
@@ -29,7 +30,7 @@ std::vector<JointVector> reversed(std::vector<JointVector> v) {
   return v;
 }
 
-// Why (yaw, branch) candidates were rejected, for the failure message.
+// Why candidates were rejected, for the failure message.
 struct Rejections {
   int ik = 0;  // IK solutions in the goal set (limits, singularity filtered)
   std::map<std::string, int> reasons;
@@ -42,46 +43,52 @@ struct Rejections {
   }
 };
 
-// One feasible (yaw, branch) choice at a grasp or place pose, with its Cartesian segments.
+// One feasible choice at a grasp or place pose, with its Cartesian segments.
 struct Candidate {
   int yaw = 0;
+  int spot = -1;  // place: spot on the level
   IkBranch branch;
   JointVector goal;               // transit goal (pre-grasp / pre-place)
   std::vector<JointVector> down;  // goal -> pose (descend / place)
   std::vector<JointVector> up;    // pose -> lift / retreat end
   Pose tool_T_box = Pose::Identity();
-  Pose box_pose = Pose::Identity();  // place: world pose of the box at release
+  Pose box_pose = Pose::Identity();  // place: world pose of the item at release
   double lift_height = 0.0;          // pick: m
-  double approach = 0.0;             // pick: pre-grasp height above the grasp, m
+  double approach = 0.0;             // pre-grasp / pre-place height above the pose, m
+  double retreat = 0.0;              // place: retreat height, m
 };
 
-std::string liftName(double h, double full) {
-  return h >= full ? "(full)" : "(short)";
+std::string heightName(double h, double preferred) {
+  return h >= preferred ? "(full)" : "(short)";
 }
 
 class Sequencer {
  public:
   Sequencer(const CollisionChecker& cell, std::span<const int> box_ids,
             const sim::Scenario& scenario, const PickPlaceOptions& options)
-      : cell_(cell), box_ids_(box_ids), scenario_(scenario), options_(options), ik_(cell.robot()) {}
+      : cell_(cell), box_ids_(box_ids), scenario_(scenario), options_(options), ik_(cell.robot()) {
+    for (const sim::ShelfLevel& level : scenario_.cell.shelves)
+      occupied_.emplace_back(level.spots.size(), false);
+    heights_.push_back(options_.approach_distance);
+    if (options_.min_approach_distance < options_.approach_distance) {
+      heights_.push_back(options_.min_approach_distance);
+    }
+  }
 
   PickPlacePlan run() {
     const auto t0 = Clock::now();
     PickPlacePlan plan;
     if (box_ids_.size() != scenario_.boxes.size()) {
-      throw std::invalid_argument("planPickPlace: one obstacle id per scenario box required");
+      throw std::invalid_argument("planPickPlace: one obstacle id per scenario item required");
     }
     JointVector q = options_.start;
-    std::vector<int> removed;
-    while (removed.size() < scenario_.boxes.size()) {
-      // Free boxes in order of preference; the first one that can be planned is taken. A box
-      // is deferred when it cannot be picked yet, e.g. when the arm would have to lean over a
-      // neighbour to reach it; removing the neighbour first usually frees it.
+    while (removed_.size() < scenario_.boxes.size()) {
+      // Items in order of preference; the first one that can be planned is taken. An item is
+      // deferred when it cannot be put away yet.
       std::string deferred;
       bool picked = false;
-      for (int box : freeBoxesByPreference(scenario_, removed)) {
-        if (planBox(box, q, removed, plan)) {
-          removed.push_back(box);
+      for (int box : freeBoxesByPreference(scenario_, removed_)) {
+        if (planBox(box, q, plan)) {
           picked = true;
           break;
         }
@@ -90,14 +97,15 @@ class Sequencer {
         ++plan.deferrals;
       }
       if (!picked) {
-        plan.failure = "no free box can be picked next: " + deferred;
+        plan.failure = "no item can be put away next: " + deferred;
         plan.planning_time = seconds(t0);
         return plan;
       }
     }
     if (options_.return_home) {
       SceneState scene;
-      scene.removed_boxes = removed;
+      scene.removed_boxes = removed_;
+      scene.placed = placed_;
       const CollisionChecker checker = sceneChecker(cell_, box_ids_, scenario_, scene);
       const std::array<JointVector, 1> goal{options_.start};
       PlanResult r = transit(checker, q, goal, 1000);
@@ -121,17 +129,6 @@ class Sequencer {
   }
 
   const sim::BoxSpec& spec(int box) const { return scenario_.boxes[static_cast<std::size_t>(box)]; }
-  std::string name(int box) const { return spec(box).name; }
-
-  // Obstacle the box rests on: the box below it in its column, or the pallet deck.
-  std::string supportOf(int box) const {
-    for (const sim::BoxSpec& other : scenario_.boxes) {
-      if (other.column == spec(box).column && other.layer == spec(box).layer - 1) {
-        return other.name;
-      }
-    }
-    return "pallet_deck";
-  }
 
   // Free transit with up to max_attempts seeds; the seed depends on (seed, salt, attempt).
   PlanResult transit(const CollisionChecker& checker, const JointVector& start,
@@ -157,52 +154,42 @@ class Sequencer {
     return shortcutPath(checker, std::move(path), o, stats);
   }
 
-  bool planBox(int box, JointVector& q, const std::vector<int>& removed, PickPlacePlan& plan) {
+  bool planBox(int box, JointVector& q, PickPlacePlan& plan) {
     BoxPlan record;
     record.box = box;
     const sim::BoxSpec& b = spec(box);
-    const Vector3 half = 0.5 * b.size;
     const auto salt = static_cast<std::uint64_t>(box);
 
     // ---------------------------------------------------------------- scenes
     SceneState approach_scene;
-    approach_scene.removed_boxes = removed;
+    approach_scene.removed_boxes = removed_;
+    approach_scene.placed = placed_;
     SceneState descend_scene = approach_scene;
     descend_scene.allowed_contacts.push_back({RobotBody::kTool, b.name});
-    SceneState held_scene = approach_scene;  // box on the tool (tool_T_box set per candidate)
+    SceneState held_scene = approach_scene;  // item on the tool (tool_T_box set per candidate)
     held_scene.removed_boxes.push_back(box);
     held_scene.held_box = box;
     SceneState lift_scene = held_scene;
-    lift_scene.allowed_contacts.push_back({RobotBody::kHeldBox, supportOf(box)});
-    SceneState place_scene = held_scene;
-    place_scene.allowed_contacts.push_back({RobotBody::kHeldBox, "table_belt"});
-    SceneState after_scene = approach_scene;  // box released and carried away
-    after_scene.removed_boxes.push_back(box);
-    SceneState retreat_scene = after_scene;
-    retreat_scene.placed_box = box;
-    retreat_scene.allowed_contacts.push_back({RobotBody::kTool, b.name});
+    lift_scene.allowed_contacts.push_back({RobotBody::kHeldBox, b.support});
 
     const CollisionChecker approach_checker =
         sceneChecker(cell_, box_ids_, scenario_, approach_scene);
     const CollisionChecker descend_checker =
         sceneChecker(cell_, box_ids_, scenario_, descend_scene);
-    const CollisionChecker after_checker = sceneChecker(cell_, box_ids_, scenario_, after_scene);
 
-    // Lift until the box bottom clears every remaining box top.
+    // Lift until the item's bottom clears every item still on the counter.
     double highest_other = -std::numeric_limits<double>::infinity();
     for (std::size_t i = 0; i < scenario_.boxes.size(); ++i) {
       const int other = static_cast<int>(i);
-      if (other == box || std::find(removed.begin(), removed.end(), other) != removed.end()) {
+      if (other == box || std::find(removed_.begin(), removed_.end(), other) != removed_.end()) {
         continue;
       }
       highest_other = std::max(highest_other, scenario_.boxes[i].topCenter().z());
     }
     const double bottom = b.topCenter().z() - b.size.z();
-    // Preferred: lift the box above every remaining box, so the transfer starts in the open.
-    // Fallback: a short lift off the support; the transfer planner then finds the way out
-    // between the neighbours (their gaps are wider than its margin, else the lift end fails
-    // the margin check). The tall pallets need it: a top-layer box at the far columns cannot
-    // be raised by its own height with the tool pointing down.
+    // Preferred: lift the item above everything left on the counter, so the transfer starts in
+    // the open. Fallback: a short lift; the transfer planner then finds the way out. A tall item
+    // cannot always be raised by its own height with the tool pointing down.
     const double full_lift =
         std::max(options_.min_lift, highest_other - bottom + options_.lift_clearance);
     std::vector<double> lift_heights{full_lift};
@@ -211,10 +198,6 @@ class Sequencer {
     // ---------------------------------------------------------------- pick candidates
     std::vector<Candidate> picks;
     Rejections pick_rejections;
-    std::vector<double> approach_heights{options_.approach_distance};
-    if (options_.min_approach_distance < options_.approach_distance) {
-      approach_heights.push_back(options_.min_approach_distance);
-    }
     const std::vector<Pose> grasps = yawSymmetricTopDownGrasps(b, options_.grasp_yaws);
     for (int yaw = 0; yaw < static_cast<int>(grasps.size()); ++yaw) {
       const Pose& grasp = grasps[static_cast<std::size_t>(yaw)];
@@ -228,11 +211,11 @@ class Sequencer {
       for (const GoalCandidate& g : goalSet(descend_checker, ik_, pose, q, at_pose)) {
         ++pick_rejections.ik;
         // Pre-grasp height: approach_distance, or min_approach_distance where the higher one is
-        // out of reach (far boxes of a tall pallet).
+        // out of reach.
         CartesianPath up;
         double approach = 0.0;
-        for (double d : approach_heights) {
-          const std::string which = d >= options_.approach_distance ? "(full)" : "(short)";
+        for (double d : heights_) {
+          const std::string which = heightName(d, options_.approach_distance);
           up =
               planCartesianLine(descend_checker, ik_, g.q, shiftedUp(grasp, d), options_.cartesian);
           if (!up.success()) {
@@ -253,11 +236,11 @@ class Sequencer {
         for (double h : lift_heights) {
           lift = planCartesianLine(lift_checker, ik_, g.q, shiftedUp(grasp, h), options_.cartesian);
           if (!lift.success()) {
-            pick_rejections.add("lift " + liftName(h, full_lift) + " " + toString(lift.status));
+            pick_rejections.add("lift " + heightName(h, full_lift) + " " + toString(lift.status));
             continue;
           }
           if (!held_checker.isCollisionFree(lift.waypoints.back(), options_.rrt.margin)) {
-            pick_rejections.add("lift " + liftName(h, full_lift) + " end within margin");
+            pick_rejections.add("lift " + heightName(h, full_lift) + " end within margin");
             lift.status = CartesianStatus::kCollision;
             continue;
           }
@@ -299,81 +282,135 @@ class Sequencer {
     record.tool_T_box = pick.tool_T_box;
     held_scene.tool_T_box = pick.tool_T_box;
     lift_scene.tool_T_box = pick.tool_T_box;
-    place_scene.tool_T_box = pick.tool_T_box;
 
-    // ---------------------------------------------------------------- place candidates
+    // ---------------------------------------------------------------- shelf: level by level
     const CollisionChecker held_checker = sceneChecker(cell_, box_ids_, scenario_, held_scene);
-    const CollisionChecker place_checker = sceneChecker(cell_, box_ids_, scenario_, place_scene);
     const JointVector q_lift = pick.up.back();
     const Pose box_T_tool = pick.tool_T_box.inverse();
+    std::string place_failures;
+    const Candidate* place = nullptr;
     std::vector<Candidate> places;
-    Rejections place_rejections;
-    for (int yaw = 0; yaw < options_.place_yaws; ++yaw) {
-      Pose box_pose = scenario_.cell.place_top;
-      box_pose.translation() +=
-          scenario_.cell.place_top.linear() * Vector3(0, 0, half.z() + options_.place_clearance);
-      box_pose.linear() = scenario_.cell.place_top.linear() *
-                          Eigen::AngleAxisd(kTwoPi * yaw / options_.place_yaws, Vector3::UnitZ())
-                              .toRotationMatrix();
-      const Pose tool_pose = box_pose * box_T_tool;
-      retreat_scene.placed_box_pose = box_pose;
-      const CollisionChecker retreat_checker =
-          sceneChecker(cell_, box_ids_, scenario_, retreat_scene);
-      const std::array<Pose, 1> pose{tool_pose};
-      GoalSetOptions at_pose = options_.goal;
-      at_pose.margin = -1.0;
-      for (const GoalCandidate& g : goalSet(place_checker, ik_, pose, q_lift, at_pose)) {
-        ++place_rejections.ik;
-        const CartesianPath up =
-            planCartesianLine(place_checker, ik_, g.q,
-                              shiftedUp(tool_pose, options_.approach_distance), options_.cartesian);
-        if (!up.success()) {
-          place_rejections.add(std::string("place descent ") + toString(up.status));
-          continue;
+    SceneState place_scene;
+    SceneState after_scene;
+    const std::vector<int> levels = shelfPreference(scenario_, box, options_.heavy_item_mass);
+    for (int level : levels) {
+      ++record.levels_tried;
+      const sim::ShelfLevel& shelf = scenario_.cell.shelves[static_cast<std::size_t>(level)];
+      place_scene = held_scene;
+      place_scene.allowed_contacts.push_back({RobotBody::kHeldBox, shelf.board});
+      const CollisionChecker place_checker = sceneChecker(cell_, box_ids_, scenario_, place_scene);
+      places.clear();
+      Rejections rejections;
+      const std::vector<bool>& taken = occupied_[static_cast<std::size_t>(level)];
+      for (int spot = 0; spot < static_cast<int>(shelf.spots.size()); ++spot) {
+        if (taken[static_cast<std::size_t>(spot)]) continue;
+        for (int yaw = 0; yaw < options_.place_yaws; ++yaw) {
+          const int quarter = yaw * 4 / options_.place_yaws;
+          if (!sim::fitsShelf(shelf, b, quarter)) continue;
+          const Pose box_pose = sim::shelfPose(shelf, spot, b, quarter, options_.place_clearance);
+          const Pose tool_pose = box_pose * box_T_tool;
+          SceneState after = held_scene;  // released: on the shelf, no longer on the tool
+          after.held_box = -1;
+          after.placed.push_back({box, box_pose});
+          SceneState retreat_scene = after;
+          retreat_scene.allowed_contacts.push_back({RobotBody::kTool, b.name});
+          const CollisionChecker after_checker = sceneChecker(cell_, box_ids_, scenario_, after);
+          const CollisionChecker retreat_checker =
+              sceneChecker(cell_, box_ids_, scenario_, retreat_scene);
+          const std::array<Pose, 1> pose{tool_pose};
+          GoalSetOptions at_pose = options_.goal;
+          at_pose.margin = -1.0;
+          for (const GoalCandidate& g : goalSet(place_checker, ik_, pose, q_lift, at_pose)) {
+            ++rejections.ik;
+            // Pre-place: approach_distance above, or min_approach_distance under a low board.
+            CartesianPath up;
+            double approach = 0.0;
+            for (double d : heights_) {
+              const std::string which = heightName(d, options_.approach_distance);
+              up = planCartesianLine(place_checker, ik_, g.q, shiftedUp(tool_pose, d),
+                                     options_.cartesian);
+              if (!up.success()) {
+                rejections.add("place descent " + which + " " + toString(up.status));
+                continue;
+              }
+              if (!held_checker.isCollisionFree(up.waypoints.back(), options_.rrt.margin)) {
+                rejections.add("pre-place " + which + " within margin");
+                up.status = CartesianStatus::kCollision;
+                continue;
+              }
+              approach = d;
+              break;
+            }
+            if (!up.success()) continue;
+            CartesianPath retreat;
+            double retreat_height = 0.0;
+            for (double d : {options_.retreat_distance, options_.min_approach_distance}) {
+              const std::string which = heightName(d, options_.retreat_distance);
+              retreat = planCartesianLine(retreat_checker, ik_, g.q, shiftedUp(tool_pose, d),
+                                          options_.cartesian);
+              if (!retreat.success()) {
+                rejections.add("retreat " + which + " " + toString(retreat.status));
+                continue;
+              }
+              if (!after_checker.isCollisionFree(retreat.waypoints.back(), options_.rrt.margin)) {
+                rejections.add("retreat " + which + " end within margin");
+                retreat.status = CartesianStatus::kCollision;
+                continue;
+              }
+              retreat_height = d;
+              break;
+            }
+            if (!retreat.success()) continue;
+            Candidate c;
+            c.yaw = quarter;
+            c.spot = spot;
+            c.branch = g.branch;
+            c.goal = up.waypoints.back();
+            c.down = reversed(up.waypoints);
+            c.up = retreat.waypoints;
+            c.box_pose = box_pose;
+            c.approach = approach;
+            c.retreat = retreat_height;
+            places.push_back(std::move(c));
+          }
         }
-        if (!held_checker.isCollisionFree(up.waypoints.back(), options_.rrt.margin)) {
-          place_rejections.add("pre-place within margin");
-          continue;
-        }
-        const CartesianPath retreat =
-            planCartesianLine(retreat_checker, ik_, g.q,
-                              shiftedUp(tool_pose, options_.retreat_distance), options_.cartesian);
-        if (!retreat.success()) {
-          place_rejections.add(std::string("retreat ") + toString(retreat.status));
-          continue;
-        }
-        if (!after_checker.isCollisionFree(retreat.waypoints.back(), options_.rrt.margin)) {
-          place_rejections.add("retreat end within margin");
-          continue;
-        }
-        Candidate c;
-        c.yaw = yaw;
-        c.branch = g.branch;
-        c.goal = up.waypoints.back();
-        c.down = reversed(up.waypoints);
-        c.up = retreat.waypoints;
-        c.box_pose = box_pose;
-        places.push_back(std::move(c));
       }
+      record.place_candidates = static_cast<int>(places.size());
+      if (places.empty()) {
+        place_failures += (place_failures.empty() ? "" : "; ") + shelf.board +
+                          ": no feasible spot (" + rejections.str() + ")";
+        continue;
+      }
+      std::vector<JointVector> place_goals;
+      for (const Candidate& c : places)
+        place_goals.push_back(c.goal);
+      record.transfer = transit(held_checker, q_lift, place_goals,
+                                200 + salt + 1000 * static_cast<std::uint64_t>(level));
+      if (!record.transfer.success()) {
+        place_failures += (place_failures.empty() ? "" : "; ") + shelf.board + ": transfer " +
+                          toString(record.transfer.status);
+        continue;
+      }
+      place = &places[static_cast<std::size_t>(record.transfer.goal_index)];
+      record.place_level = level;
+      break;
     }
-    record.place_candidates = static_cast<int>(places.size());
-    if (places.empty()) {
-      plan.failure = "no feasible place pose for " + b.name + " (" + place_rejections.str() + ")";
+    if (place == nullptr) {
+      plan.failure = "no shelf for " + b.name + " (" +
+                     (levels.empty() ? std::string("fits no level") : place_failures) + ")";
       return false;
     }
-    std::vector<JointVector> place_goals;
-    for (const Candidate& c : places)
-      place_goals.push_back(c.goal);
-    record.transfer = transit(held_checker, q_lift, place_goals, 200 + salt);
-    if (!record.transfer.success()) {
-      plan.failure = "transfer of " + b.name + ": " + toString(record.transfer.status);
-      return false;
-    }
-    const Candidate& place = places[static_cast<std::size_t>(record.transfer.goal_index)];
-    record.place_yaw = place.yaw;
-    record.place_branch = place.branch;
-    record.place_pose = place.box_pose;
-    retreat_scene.placed_box_pose = place.box_pose;
+    record.place_spot = place->spot;
+    record.place_yaw = place->yaw;
+    record.place_branch = place->branch;
+    record.place_pose = place->box_pose;
+    record.place_height = place->approach;
+    record.retreat_height = place->retreat;
+    after_scene = held_scene;
+    after_scene.held_box = -1;
+    after_scene.placed.push_back({box, place->box_pose});
+    SceneState retreat_scene = after_scene;
+    retreat_scene.allowed_contacts.push_back({RobotBody::kTool, b.name});
 
     // ---------------------------------------------------------------- segments
     plan.segments.push_back(
@@ -389,10 +426,14 @@ class Sequencer {
          shortcut(held_checker, record.transfer.path, 400 + salt, &record.transfer_shortcut),
          SegmentAction::kNone, held_scene});
     plan.segments.push_back(
-        {SegmentKind::kPlace, box, true, place.down, SegmentAction::kRelease, place_scene});
+        {SegmentKind::kPlace, box, true, place->down, SegmentAction::kRelease, place_scene});
     plan.segments.push_back(
-        {SegmentKind::kRetreat, box, true, place.up, SegmentAction::kNone, retreat_scene});
-    q = place.up.back();
+        {SegmentKind::kRetreat, box, true, place->up, SegmentAction::kNone, retreat_scene});
+    q = place->up.back();
+    removed_.push_back(box);
+    placed_.push_back({box, place->box_pose});
+    occupied_[static_cast<std::size_t>(record.place_level)]
+             [static_cast<std::size_t>(record.place_spot)] = true;
     plan.boxes.push_back(std::move(record));
     return true;
   }
@@ -402,6 +443,10 @@ class Sequencer {
   const sim::Scenario& scenario_;
   const PickPlaceOptions& options_;
   UrAnalyticIk ik_;
+  std::vector<double> heights_;  // approach / place heights: preferred, then fallback
+  std::vector<int> removed_;
+  std::vector<PlacedBox> placed_;
+  std::vector<std::vector<bool>> occupied_;  // per level, per spot
 };
 
 }  // namespace
@@ -432,20 +477,9 @@ const char* toString(SegmentKind kind) noexcept {
 
 std::vector<int> freeBoxesByPreference(const sim::Scenario& scenario,
                                        std::span<const int> removed) {
-  const auto gone = [&](int i) {
-    return std::find(removed.begin(), removed.end(), i) != removed.end();
-  };
-  const auto n = static_cast<int>(scenario.boxes.size());
   std::vector<int> free;
-  for (int i = 0; i < n; ++i) {
-    if (gone(i)) continue;
-    const sim::BoxSpec& b = scenario.boxes[static_cast<std::size_t>(i)];
-    bool covered = false;
-    for (int j = 0; j < n; ++j) {
-      const sim::BoxSpec& o = scenario.boxes[static_cast<std::size_t>(j)];
-      if (!gone(j) && o.column == b.column && o.layer > b.layer) covered = true;
-    }
-    if (!covered) free.push_back(i);
+  for (int i = 0; i < static_cast<int>(scenario.boxes.size()); ++i) {
+    if (std::find(removed.begin(), removed.end(), i) == removed.end()) free.push_back(i);
   }
   // Highest top face first; index order breaks ties (stable).
   std::stable_sort(free.begin(), free.end(), [&](int a, int b) {
@@ -462,6 +496,17 @@ std::vector<int> pickOrder(const sim::Scenario& scenario) {
   return order;
 }
 
+std::vector<int> shelfPreference(const sim::Scenario& scenario, int item, double heavy_item_mass) {
+  const sim::BoxSpec& b = scenario.boxes.at(static_cast<std::size_t>(item));
+  std::vector<int> levels;
+  for (int l = 0; l < static_cast<int>(scenario.cell.shelves.size()); ++l) {
+    if (sim::fitsShelf(scenario.cell.shelves[static_cast<std::size_t>(l)], b)) levels.push_back(l);
+  }
+  // Shelves are sorted lowest first: heavy items keep that order, light ones go high first.
+  if (b.mass < heavy_item_mass) std::reverse(levels.begin(), levels.end());
+  return levels;
+}
+
 CollisionChecker sceneChecker(const CollisionChecker& cell, std::span<const int> box_ids,
                               const sim::Scenario& scenario, const SceneState& scene) {
   CollisionChecker c = cell;
@@ -472,10 +517,10 @@ CollisionChecker sceneChecker(const CollisionChecker& cell, std::span<const int>
     c.attachBox(scene.tool_T_box, 0.5 * box.size,
                 box_ids[static_cast<std::size_t>(scene.held_box)]);
   }
-  if (scene.placed_box >= 0) {
-    const auto id = box_ids[static_cast<std::size_t>(scene.placed_box)];
-    const sim::BoxSpec& box = scenario.boxes[static_cast<std::size_t>(scene.placed_box)];
-    c.setObstacleShape(id, collision::Shape::box(scene.placed_box_pose, 0.5 * box.size));
+  for (const PlacedBox& p : scene.placed) {
+    const auto id = box_ids[static_cast<std::size_t>(p.box)];
+    const sim::BoxSpec& box = scenario.boxes[static_cast<std::size_t>(p.box)];
+    c.setObstacleShape(id, collision::Shape::box(p.pose, 0.5 * box.size));
     c.setObstacleEnabled(id, true);
   }
   for (const auto& [body, name] : scene.allowed_contacts) {

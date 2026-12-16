@@ -1,9 +1,9 @@
 // M2 timing benchmarks (Google Benchmark). Run from the release preset; bench/run_all.sh saves
 // the output to docs/results/m2_benchmarks.{txt,json}.
 //
-// Scene: the seed-0 cell (static obstacles + 12 boxes). Inputs are precomputed and cycled:
-// 1024 collision-free configurations (clearance > 1 cm, the planner's margin; no early exit is
-// possible, so this is the full cost) and 1024 uniformly random ones (mostly colliding: the
+// Scene: the seed-0 kitchen scene (static obstacles + grocery items). Inputs are precomputed and
+// cycled: 1024 collision-free configurations (clearance > 1 cm, the planner's margin; no early exit
+// is possible, so this is the full cost) and 1024 uniformly random ones (mostly colliding: the
 // early-exit cost a sampling planner sees for rejected samples). Each robot query includes
 // forward kinematics.
 

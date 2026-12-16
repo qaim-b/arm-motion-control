@@ -1,8 +1,8 @@
-// M0 demo: build a seeded cell, drive the arm through a few joint-space waypoints with a plain
+// M0 demo: build a seeded kitchen, drive the arm through a few joint-space waypoints with a plain
 // joint PD controller, and write what an offline renderer needs:
 //
 //   <out>/cell_seed<N>.mjb       hermetic compiled model (meshes embedded)
-//   <out>/scenario_seed<N>.json  the generated boxes
+//   <out>/scenario_seed<N>.json  the generated grocery items
 //   <out>/demo_seed<N>.csv       time + full qpos at --fps
 //
 // Render with scripts/render_video.py (see its --help). Usage:
@@ -10,8 +10,9 @@
 //
 // The controller is a stand-in until M6: joint PD on a quintic joint-space reference, no gravity
 // compensation (the core may not call MuJoCo dynamics, and our own dynamics arrive in M4), so the
-// arm sags a few centimetres under gravity. The waypoints over the pallet and the place table
-// come from the analytic IK (tool pointing down), choosing the solution closest to home.
+// arm sags a few centimetres under gravity. The waypoints over an item on the counter and over the
+// middle shelf come from the analytic IK (tool pointing down), choosing the solution closest to
+// home. apps/pick_place_run runs a full planned sequence instead.
 
 #include <chrono>
 #include <cmath>
@@ -19,7 +20,6 @@
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
-#include <fstream>
 #include <string>
 #include <vector>
 
@@ -29,6 +29,8 @@
 #include <amc/kinematics/ur_analytic_ik.hpp>
 #include <amc/sim/simulation.hpp>
 #include <amc/sim/trajectory_log.hpp>
+
+#include "scenario_json.hpp"
 
 namespace {
 
@@ -92,7 +94,7 @@ bool ikNear(const amc::RobotModel& robot, const amc::UrAnalyticIk& ik, const Pos
 }
 
 // True if any arm body other than the base (which sits on the pedestal) is in contact with a
-// body outside the arm: pedestal, pallet, boxes, table, obstacle or floor.
+// body outside the arm: counter, wall, shelves, basket, items or floor.
 bool armTouchesCell(const amc::sim::Simulation& sim) {
   const mjModel& m = sim.model();
   const mjData& d = sim.data();
@@ -106,27 +108,6 @@ bool armTouchesCell(const amc::sim::Simulation& sim) {
     if (arm1 != arm2 && !(in_arm(b1) && in_arm(b2))) return true;
   }
   return false;
-}
-
-void writeScenarioJson(const std::string& path, const amc::sim::Scenario& sc) {
-  std::ofstream f(path);
-  if (!f) throw std::runtime_error("cannot write " + path);
-  f.precision(6);
-  f << "{\n  \"seed\": " << sc.config.seed << ",\n  \"n_boxes\": " << sc.boxes.size()
-    << ",\n  \"redraws\": " << sc.redraws << ",\n  \"reach_m\": " << sc.config.reach
-    << ",\n  \"boxes\": [\n";
-  for (std::size_t i = 0; i < sc.boxes.size(); ++i) {
-    const amc::sim::BoxSpec& b = sc.boxes[i];
-    const Vector3 p = b.pose.translation();
-    const Vector3 top = b.topCenter();
-    const double reach = (top - sc.cell.shoulder_center).norm();
-    f << "    {\"name\": \"" << b.name << "\", \"column\": " << b.column
-      << ", \"layer\": " << b.layer << ", \"size_m\": [" << b.size.x() << ", " << b.size.y() << ", "
-      << b.size.z() << "], \"mass_kg\": " << b.mass << ", \"position_m\": [" << p.x() << ", "
-      << p.y() << ", " << p.z() << "], \"grasp_distance_from_shoulder_m\": " << reach << "}"
-      << (i + 1 < sc.boxes.size() ? "," : "") << "\n";
-  }
-  f << "  ]\n}\n";
 }
 
 }  // namespace
@@ -148,13 +129,13 @@ int main(int argc, char** argv) {
     const std::string json = args.out + "/scenario_" + tag + ".json";
     const std::string csv = args.out + "/demo_" + tag + ".csv";
     sim.saveModelBinary(mjb);
-    writeScenarioJson(json, sc);
+    amc::apps::writeScenarioJson(json, sc);
 
-    // Waypoints: home -> above the last box generated (top layer) -> home -> 30 cm above the
-    // place table -> home. The pre-grasp height is the largest of 15/10/5/0 cm with an IK
-    // solution (the reach rule only guarantees the grasp point itself).
+    // Waypoints: home -> above the last item generated -> home -> 30 cm above the middle of the
+    // highest shelf board -> home. The pre-grasp height is the largest of 15/10/5/0 cm with an
+    // IK solution (the reach rule only guarantees the grasp point itself).
     const JointVector home = amc::sim::homeConfiguration();
-    const Vector3 place(-0.62, 0.0, -0.245 + 0.30);
+    const Vector3 place = sc.cell.shelves.back().top.translation() + Vector3(0.0, 0.0, 0.30);
     JointVector q_pick = home;
     JointVector q_place = home;
     double clearance = -1.0;
@@ -164,9 +145,9 @@ int main(int argc, char** argv) {
         break;
       }
     }
-    if (clearance < 0) throw std::runtime_error("no IK solution above the pick box");
+    if (clearance < 0) throw std::runtime_error("no IK solution above the pick item");
     if (!ikNear(robot, ik, topDown(place), home, q_place)) {
-      throw std::runtime_error("no IK solution above the place table");
+      throw std::runtime_error("no IK solution above the shelf");
     }
     std::printf("pick waypoint %.2f m above %s\n", clearance, sc.boxes.back().name.c_str());
     const std::vector<JointVector> waypoints = {home, q_pick, home, q_place, home};
@@ -232,7 +213,7 @@ int main(int argc, char** argv) {
     }
     const double final_error = (sim.jointPositions() - home).cwiseAbs().maxCoeff();
 
-    std::printf("seed %llu: %d boxes (%d redraws), model nq=%d nv=%d nbody=%d\n",
+    std::printf("seed %llu: %d items (%d redraws), model nq=%d nv=%d nbody=%d\n",
                 static_cast<unsigned long long>(args.seed), sim.numBoxes(), sc.redraws,
                 static_cast<int>(sim.model().nq), static_cast<int>(sim.model().nv),
                 static_cast<int>(sim.model().nbody));
@@ -240,7 +221,7 @@ int main(int argc, char** argv) {
                 total_steps, wall, sim.time() / wall);
     std::printf("max joint tracking error %.4f rad, max TCP error %.4f m, final error %.5f rad\n",
                 max_error, max_tool_error, final_error);
-    std::printf("max box displacement %.4f m (stack should stay put)\n", max_box_motion);
+    std::printf("max item displacement %.4f m (items should stay put)\n", max_box_motion);
     std::printf("steps with arm-to-cell contact: %d of %d\n", contact_steps, total_steps);
     std::printf("wrote %s (%d rows), %s, %s\n", csv.c_str(), log.rows(), mjb.c_str(), json.c_str());
     return 0;

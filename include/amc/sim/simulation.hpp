@@ -1,6 +1,7 @@
 #pragma once
-// MuJoCo plant wrapper: loads the cell, adds the seeded boxes, steps physics, and switches the
-// suction grasp. This is the only module (with apps/tests) that includes MuJoCo headers.
+// MuJoCo plant wrapper: loads the scene, adds the seeded grocery items (box bodies), steps
+// physics, and switches the suction grasp. This is the only module (with apps/tests) that includes
+// MuJoCo headers.
 //
 // Robot I/O is in joint order 0..5 (RobotModel order). Torques go to the six <motor> actuators
 // (ctrl in N m; MuJoCo clamps to ctrlrange = the UR5e torque limits).
@@ -25,13 +26,18 @@ namespace amc::sim {
 /// UR "home" pose from the Menagerie keyframe: upper arm vertical, tool pointing down.
 [[nodiscard]] JointVector homeConfiguration() noexcept;
 
-/// Static geometry of a compiled cell model (pallet top, shoulder centre).
+/// Static geometry of a compiled scene (counter top, staging area, shelf levels with their
+/// headroom, robot axis, shoulder centre). Throws if "counter_top" or "staging_area" is missing.
 [[nodiscard]] CellGeometry readCellGeometry(const mjModel& model);
 
-/// BoxAcceptor used by Simulation::create: the box's top-down grasp (BoxSpec::topDownGrasp) has
-/// an analytic IK solution inside the joint limits whose three singularity measures
-/// (UrAnalyticIk::singularity) all exceed `min_margin`. Keeps its own copy of the robot model.
-[[nodiscard]] BoxAcceptor topDownGraspAcceptor(const RobotModel& robot, double min_margin = 0.05);
+/// BoxAcceptor used by Simulation::create: the box's top-down grasp (BoxSpec::topDownGrasp), and
+/// the same grasp `pre_grasp` metres higher (the sequencer's shortest approach), each have an
+/// analytic IK solution inside the joint limits whose three singularity measures
+/// (UrAnalyticIk::singularity) all exceed `min_margin`. Far from the robot this is what limits
+/// tall items: their grasp is high, and the wrist rides 0.22 m above it. Keeps its own copy of
+/// the robot model.
+[[nodiscard]] BoxAcceptor topDownGraspAcceptor(const RobotModel& robot, double min_margin = 0.05,
+                                               double pre_grasp = 0.05);
 
 class Simulation {
  public:

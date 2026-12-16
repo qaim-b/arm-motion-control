@@ -12,9 +12,10 @@
 //   1. distance vs MuJoCo's mj_geomDistance within 1e-4 m on random shape pairs (seed 2, the same
 //      stream as tests/collision/test_distance.cpp), also vs an independent brute force;
 //   2. yes/no agreement with MuJoCo >= 99.99 % where |d| > 1 mm;
-//   3. full-robot check (forward kinematics + every robot part against the seed-0 cell with its
-//      12 boxes + self pairs) < 20 us per call, measured on collision-free configurations, where
-//      no early exit is possible. The Google Benchmark numbers are in m2_benchmarks.txt.
+//   3. full-robot check (forward kinematics + every robot part against the seed-0 kitchen scene
+//      with its grocery items + self pairs) < 20 us per call, measured on collision-free
+//      configurations, where no early exit is possible. The Google Benchmark numbers are in
+//      m2_benchmarks.txt.
 
 #include <algorithm>
 #include <array>

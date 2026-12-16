@@ -1,4 +1,4 @@
-// RRT-Connect and shortcutting in the seed-0 cell.
+// RRT-Connect and shortcutting in the seed-0 kitchen scene.
 
 #include <iostream>
 #include <memory>
@@ -32,11 +32,11 @@ class PlannerTest : public ::testing::Test {
   }
   static const collision::CollisionChecker& checker() { return cell_->checker; }
 
-  // A configuration over the middle of the belt, tool down (a place-like goal).
-  static JointVector overTheBelt() {
+  // A configuration over the middle of the upper shelf, tool down (a place-like goal).
+  static JointVector overTheShelf() {
     const UrAnalyticIk ik(checker().robot());
-    Pose target = sim_->scenario().cell.place_top;
-    target.translation().z() += 0.35;
+    Pose target = sim_->scenario().cell.shelves.back().top;
+    target.translation().z() += 0.30;
     target.linear() = Eigen::AngleAxisd(kPi, Vector3::UnitX()).toRotationMatrix();
     const std::array<Pose, 1> poses{target};
     const auto goals = goalSet(checker(), ik, poses, sim::homeConfiguration());
@@ -66,13 +66,13 @@ std::unique_ptr<sim::Simulation> PlannerTest::sim_;
 std::unique_ptr<sim::CellCollisionModel> PlannerTest::cell_;
 
 TEST_F(PlannerTest, RejectsInvalidStartAndGoals) {
-  JointVector inside_pallet = sim::homeConfiguration();
-  inside_pallet[1] = 0.6;  // upper arm swung down through the stack
-  ASSERT_FALSE(checker().isCollisionFree(inside_pallet));
+  JointVector into_counter = sim::homeConfiguration();
+  into_counter[1] = 0.6;  // upper arm swung down into the counter
+  ASSERT_FALSE(checker().isCollisionFree(into_counter));
   const std::array<JointVector, 1> home{sim::homeConfiguration()};
-  EXPECT_EQ(planRrtConnect(checker(), inside_pallet, home, options(1)).status,
+  EXPECT_EQ(planRrtConnect(checker(), into_counter, home, options(1)).status,
             PlanStatus::kInvalidStart);
-  const std::array<JointVector, 1> bad{inside_pallet};
+  const std::array<JointVector, 1> bad{into_counter};
   EXPECT_EQ(planRrtConnect(checker(), sim::homeConfiguration(), bad, options(1)).status,
             PlanStatus::kNoValidGoal);
 }
@@ -80,7 +80,7 @@ TEST_F(PlannerTest, RejectsInvalidStartAndGoals) {
 TEST_F(PlannerTest, TreesFindAPathWhoseEveryEdgeIsCollisionFree) {
   RrtConnectOptions o = options(3);
   o.try_direct_first = false;  // force tree growth
-  const std::array<JointVector, 1> goal{overTheBelt()};
+  const std::array<JointVector, 1> goal{overTheShelf()};
   const PlanResult r = planRrtConnect(checker(), sim::homeConfiguration(), goal, o);
   ASSERT_TRUE(r.success()) << toString(r.status);
   EXPECT_FALSE(r.direct);
@@ -99,7 +99,7 @@ TEST_F(PlannerTest, TreesFindAPathWhoseEveryEdgeIsCollisionFree) {
 TEST_F(PlannerTest, SameSeedSamePathDifferentSeedDifferentPath) {
   RrtConnectOptions o = options(5);
   o.try_direct_first = false;
-  const std::array<JointVector, 1> goal{overTheBelt()};
+  const std::array<JointVector, 1> goal{overTheShelf()};
   const PlanResult a = planRrtConnect(checker(), sim::homeConfiguration(), goal, o);
   const PlanResult b = planRrtConnect(checker(), sim::homeConfiguration(), goal, o);
   o.seed = 6;
@@ -134,7 +134,7 @@ TEST_F(PlannerTest, ShortcuttingShortensAndKeepsThePathFree) {
   RrtConnectOptions o = options(9);
   o.try_direct_first = false;
   o.step = 0.2;  // a long, jagged path
-  const std::array<JointVector, 1> goal{overTheBelt()};
+  const std::array<JointVector, 1> goal{overTheShelf()};
   const PlanResult r = planRrtConnect(checker(), sim::homeConfiguration(), goal, o);
   ASSERT_TRUE(r.success());
   ShortcutOptions s;

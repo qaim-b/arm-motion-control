@@ -114,7 +114,7 @@ class CollisionChecker {
   [[nodiscard]] bool isAllowed(RobotBody body, int obstacle) const noexcept;
 
   // ------------------------------------------------------------------ grasped box
-  /// Attach a box to the tool. If `obstacle` >= 0 that obstacle (the box on the pallet) is
+  /// Attach a box to the tool. If `obstacle` >= 0 that obstacle (the box where it stood) is
   /// disabled. Replaces any held box. Updates the displacement bound.
   void attachBox(const Pose& tool_T_box, const Vector3& half_extents, int obstacle = -1);
   /// Remove the held box from the robot. The obstacle it came from stays disabled: move and

@@ -5,8 +5,8 @@
 // retry_limit_s > 0: queries that fail are planned again with that limit (info only: tells
 // narrow passages, solved with more time, from queries with no path at all).
 //
-// Scene: the seed-0 cell with its 12 boxes. Queries: start and goal uniform inside the joint
-// limits, each with clearance > 1 cm (testing::randomQueries, seed 3). Every query runs
+// Scene: the seed-0 kitchen scene with its grocery items. Queries: start and goal uniform inside
+// the joint limits, each with clearance > 1 cm (testing::randomQueries, seed 3). Every query runs
 // RRT-Connect (planner seed mixSeed(11, i), the given wall-clock limit), then shortcutting
 // (150 attempts, seed i). Both the raw and the shortcut path are re-checked with the dense 1 mm
 // check (margin 0, independent of the planner's edge check).

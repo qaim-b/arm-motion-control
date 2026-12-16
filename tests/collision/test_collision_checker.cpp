@@ -36,12 +36,16 @@ class CellCheckerTest : public ::testing::Test {
 };
 std::unique_ptr<sim::Simulation> CellCheckerTest::sim_;
 
-TEST_F(CellCheckerTest, CellHasStaticObstaclesAndTwelveBoxes) {
+TEST_F(CellCheckerTest, CellHasStaticObstaclesAndEveryItem) {
   const auto c = cell();
-  EXPECT_EQ(c.box_ids.size(), 12U);
-  for (const char* name : {"floor", "pedestal_column", "pallet_deck", "table_top", "table_belt",
-                           "obstacle_bar", "obstacle_post_0", "box_00", "box_11"}) {
+  const auto& items = sim_->scenario().boxes;
+  EXPECT_EQ(c.box_ids.size(), 8U);
+  for (const char* name : {"floor", "counter_top", "wall_back", "shelf_board_low",
+                           "shelf_board_mid", "shelf_top", "shelf_side_0", "shelf_back"}) {
     EXPECT_GE(c.checker.findObstacle(name), 0) << name;
+  }
+  for (std::size_t i = 0; i < items.size(); ++i) {
+    EXPECT_EQ(c.checker.findObstacle(items[i].name), c.box_ids[i]) << items[i].name;
   }
   EXPECT_EQ(c.checker.numParts(), 12);
 }

@@ -1,45 +1,63 @@
 <!--
-  Depalletising cell for arm-motion-control.
+  Kitchen scene for arm-motion-control: a home-helper arm that puts groceries away.
 
-  Frame convention: the world origin is the robot mounting point on top of the pedestal, z up.
-  The floor is at z = -0.67. The UR5e base body keeps Menagerie's orientation (rotated pi about z),
-  so at q = 0 the arm stretches along world -x.
+  Frame convention: the world origin is the robot mounting point on the kitchen counter, z up.
+  The counter top is at z = 0 and the floor at z = -0.90 (a 0.90 m counter). The UR5e base body
+  keeps Menagerie's orientation (rotated pi about z), so at q = 0 the arm stretches along world -x.
 
-  Static contents (this file): UR5e with torque motors and suction tool (ur5e_torque.xml), pedestal,
-  pallet (+x side), conveyor/place table (-x side), and one obstacle: an overhead gantry bar
-  between the robot and the conveyor.
+  Static contents (this file): UR5e with torque motors and suction tool (ur5e_torque.xml), the
+  counter it stands on (groceries arrive on its +x side), the wall behind the counter, a shopping
+  basket (a prop, out of reach), and a free-standing open shelf unit on the -x side, facing the
+  robot. The shelf unit is the obstacle the planner works around: two shelf boards, side panels,
+  a back panel and a top.
 
-  Boxes are NOT in this file. amc::sim::Simulation::create() adds them from a seeded
-  ScenarioConfig with MuJoCo's mjSpec API (free-floating boxes stacked on the pallet, plus one
-  inactive weld equality per box for the suction grasp). The generator reads the pallet geometry
-  from the "pallet" body / "pallet_deck" geom below, so the two cannot drift apart.
+  Shelf heights (see docs/notes/kitchen-scene.md for the reasoning). The suction tool reaches
+  every item from above, and with the tool pointing down the wrist sits 0.22 m above the cup, so
+  a shelf needs about item height + 0.40 m of free height above it (approach, wrist, margin):
+    shelf_board_low  top z = -0.47, 0.57 m below the board above: items up to 0.17 m;
+    shelf_board_mid  top z = +0.12, 0.67 m below the top: every item (up to 0.27 m).
+  Both heights and the unit's distance from the robot come from a reachability scan: every spot
+  of both levels has a collision-free place pose with a straight 10 or 5 cm descent for every
+  item height the level takes. Under the middle board the forearm has to come in nearly level,
+  which needs the 0.37 m gap between the counter and the unit; closer, the low level is out of
+  reach. The unit is 0.90 m wide inside (six 0.15 m spots per level).
+
+  Items are NOT in this file. amc::sim::Simulation::create() adds them from a seeded
+  ScenarioConfig with MuJoCo's mjSpec API (free-floating grocery boxes on the counter, plus one
+  inactive weld equality per item for the suction grasp). The generator reads the geometry it
+  needs from this file by name, so the two cannot drift apart:
+    geom "counter_top"        the surface the groceries stand on;
+    site "staging_area"       where on it they may be put down;
+    geoms "shelf_board_*"     the boards items are put away on (any number, any height).
 -->
-<mujoco model="amc_cell">
+<mujoco model="amc_kitchen">
   <include file="ur5e_torque.xml"/>
 
   <option timestep="0.001" integrator="implicitfast"/>
 
-  <statistic center="0.0 0 -0.2" extent="1.6"/>
+  <statistic center="0.0 0.1 -0.1" extent="1.6"/>
 
   <visual>
     <headlight diffuse="0.55 0.55 0.55" ambient="0.25 0.25 0.25" specular="0 0 0"/>
     <rgba haze="0.15 0.25 0.35 1"/>
-    <global azimuth="150" elevation="-25" offwidth="1920" offheight="1080"/>
+    <global azimuth="120" elevation="-25" offwidth="1920" offheight="1080"/>
     <quality shadowsize="4096"/>
   </visual>
 
   <asset>
-    <texture type="skybox" builtin="gradient" rgb1="0.35 0.5 0.65" rgb2="0.05 0.05 0.08"
+    <texture type="skybox" builtin="gradient" rgb1="0.82 0.84 0.82" rgb2="0.55 0.58 0.6"
       width="512" height="3072"/>
-    <texture type="2d" name="floor_tex" builtin="checker" mark="edge" rgb1="0.24 0.26 0.28"
-      rgb2="0.2 0.22 0.24" markrgb="0.55 0.55 0.55" width="300" height="300"/>
-    <material name="floor_mat" texture="floor_tex" texuniform="true" texrepeat="4 4"
-      reflectance="0.1"/>
-    <material name="pedestal_mat" rgba="0.25 0.27 0.3 1"/>
-    <material name="pallet_mat" rgba="0.72 0.56 0.36 1"/>
-    <material name="table_mat" rgba="0.35 0.38 0.42 1"/>
-    <material name="belt_mat" rgba="0.12 0.12 0.13 1"/>
-    <material name="obstacle_mat" rgba="0.9 0.6 0.1 1"/>
+    <texture type="2d" name="floor_tex" builtin="checker" mark="edge" rgb1="0.62 0.6 0.56"
+      rgb2="0.58 0.56 0.52" markrgb="0.5 0.48 0.45" width="300" height="300"/>
+    <material name="floor_mat" texture="floor_tex" texuniform="true" texrepeat="3 3"
+      reflectance="0.05"/>
+    <material name="worktop_mat" rgba="0.69 0.57 0.43 1"/>
+    <material name="cabinet_mat" rgba="0.42 0.5 0.49 1"/>
+    <material name="plinth_mat" rgba="0.2 0.22 0.23 1"/>
+    <material name="wall_mat" rgba="0.86 0.84 0.79 1"/>
+    <material name="shelf_mat" rgba="0.76 0.66 0.52 1"/>
+    <material name="shelf_frame_mat" rgba="0.6 0.5 0.38 1"/>
+    <material name="basket_mat" rgba="0.36 0.46 0.42 1"/>
   </asset>
 
   <worldbody>
@@ -48,46 +66,61 @@
     <light name="fill" pos="-1.5 1.5 2.0" dir="0.5 -0.5 -1" directional="true" castshadow="false"
       diffuse="0.25 0.25 0.25"/>
 
-    <geom name="floor" type="plane" pos="0 0 -0.67" size="0 0 0.05" material="floor_mat"/>
+    <geom name="floor" type="plane" pos="0 0 -0.9" size="0 0 0.05" material="floor_mat"/>
 
-    <!-- Pedestal: 0.67 m column; the robot base sits on its top face (z = 0). -->
-    <body name="pedestal">
-      <geom name="pedestal_column" type="cylinder" size="0.09 0.315" pos="0 0 -0.335"
-        material="pedestal_mat"/>
-      <geom name="pedestal_plate" type="cylinder" size="0.1 0.01" pos="0 0 -0.01"
-        material="pedestal_mat"/>
-      <geom name="pedestal_foot" type="cylinder" size="0.1 0.01" pos="0 0 -0.66"
-        material="pedestal_mat"/>
+    <!-- Counter: worktop 0.04 m thick (top face at z = 0) over a base cabinet. The robot is
+         mounted on its left end; groceries are put down on the +x side (staging_area). -->
+    <body name="counter">
+      <geom name="counter_top" type="box" size="0.7 0.45 0.02" pos="0.55 0.17 -0.02"
+        material="worktop_mat"/>
+      <geom name="counter_cabinet" type="box" size="0.69 0.43 0.39" pos="0.56 0.19 -0.43"
+        material="cabinet_mat"/>
+      <geom name="counter_plinth" type="box" size="0.69 0.4 0.04" pos="0.56 0.22 -0.86"
+        material="plinth_mat"/>
+      <!-- Where groceries may stand (a site: not an obstacle, not drawn). Items are also kept
+           within a reach band around the robot's axis by the scenario generator. -->
+      <site name="staging_area" type="box" size="0.35 0.415 0.001" pos="0.47 0.165 0"
+        rgba="0.2 0.6 0.3 0.2" group="4"/>
     </body>
 
-    <!-- Pallet: 0.78 x 0.78 x 0.15 m on the floor, top face at z = -0.52. -->
-    <body name="pallet" pos="0.5 0 -0.595">
-      <geom name="pallet_deck" type="box" size="0.39 0.39 0.075" material="pallet_mat"/>
+    <!-- Wall behind the counter. -->
+    <body name="wall">
+      <geom name="wall_back" type="box" size="1.15 0.03 0.85" pos="0.15 0.65 -0.05"
+        material="wall_mat"/>
     </body>
 
-    <!-- Conveyor / place table: belt top face at z = -0.245. -->
-    <body name="place_table" pos="-0.62 0 -0.28">
-      <geom name="table_top" type="box" size="0.25 0.5 0.025" material="table_mat"/>
-      <geom name="table_belt" type="box" size="0.22 0.5 0.005" pos="0 0 0.03"
-        material="belt_mat"/>
-      <geom name="table_leg_0" type="box" size="0.025 0.025 0.1825" pos="0.2 0.45 -0.2075"
-        material="table_mat"/>
-      <geom name="table_leg_1" type="box" size="0.025 0.025 0.1825" pos="-0.2 0.45 -0.2075"
-        material="table_mat"/>
-      <geom name="table_leg_2" type="box" size="0.025 0.025 0.1825" pos="0.2 -0.45 -0.2075"
-        material="table_mat"/>
-      <geom name="table_leg_3" type="box" size="0.025 0.025 0.1825" pos="-0.2 -0.45 -0.2075"
-        material="table_mat"/>
+    <!-- Shopping basket the groceries came in (a prop at the far end of the counter). -->
+    <body name="basket" pos="1.07 0.36 0">
+      <geom name="basket_floor" type="box" size="0.17 0.12 0.005" pos="0 0 0.005"
+        material="basket_mat"/>
+      <geom name="basket_side_0" type="box" size="0.17 0.006 0.075" pos="0 -0.114 0.08"
+        material="basket_mat"/>
+      <geom name="basket_side_1" type="box" size="0.17 0.006 0.075" pos="0 0.114 0.08"
+        material="basket_mat"/>
+      <geom name="basket_end_0" type="box" size="0.006 0.12 0.075" pos="-0.164 0 0.08"
+        material="basket_mat"/>
+      <geom name="basket_end_1" type="box" size="0.006 0.12 0.075" pos="0.164 0 0.08"
+        material="basket_mat"/>
     </body>
 
-    <!-- Obstacle: overhead gantry bar between robot and conveyor (bar underside at z = 0.71). -->
-    <body name="obstacle" pos="-0.3 0 0">
-      <geom name="obstacle_bar" type="box" size="0.04 0.84 0.04" pos="0 0 0.75"
-        material="obstacle_mat"/>
-      <geom name="obstacle_post_0" type="box" size="0.04 0.04 0.73" pos="0 0.8 0.06"
-        material="obstacle_mat"/>
-      <geom name="obstacle_post_1" type="box" size="0.04 0.04 0.73" pos="0 -0.8 0.06"
-        material="obstacle_mat"/>
+    <!-- Open shelf unit, free-standing on the floor beyond the left end of the counter, open
+         towards +x (the robot). Outer size 0.34 deep x 0.94 wide x 1.71 tall; front edge at
+         x = -0.52, 0.37 m past the end of the counter. -->
+    <body name="shelf_unit" pos="-0.69 0 0">
+      <geom name="shelf_back" type="box" size="0.01 0.47 0.855" pos="-0.16 0 -0.045"
+        material="shelf_frame_mat"/>
+      <geom name="shelf_side_0" type="box" size="0.17 0.01 0.855" pos="0 -0.46 -0.045"
+        material="shelf_frame_mat"/>
+      <geom name="shelf_side_1" type="box" size="0.17 0.01 0.855" pos="0 0.46 -0.045"
+        material="shelf_frame_mat"/>
+      <geom name="shelf_top" type="box" size="0.17 0.47 0.01" pos="0 0 0.8"
+        material="shelf_frame_mat"/>
+      <geom name="shelf_board_mid" type="box" size="0.16 0.45 0.01" pos="0.01 0 0.11"
+        material="shelf_mat"/>
+      <geom name="shelf_board_low" type="box" size="0.16 0.45 0.01" pos="0.01 0 -0.48"
+        material="shelf_mat"/>
+      <geom name="shelf_base" type="box" size="0.16 0.45 0.05" pos="0.01 0 -0.85"
+        material="shelf_frame_mat"/>
     </body>
   </worldbody>
 </mujoco>
