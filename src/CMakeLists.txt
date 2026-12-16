@@ -1,5 +1,5 @@
 # Libraries, layered bottom-up. Only amc_model (loading) and amc_sim (plant, reading the cell)
-# link MuJoCo; kinematics and collision see only RobotModel and Eigen.
+# link MuJoCo; kinematics, collision and planning see only RobotModel and Eigen.
 
 add_library(amc_core INTERFACE)
 add_library(amc::core ALIAS amc_core)
@@ -42,3 +42,14 @@ target_link_libraries(amc_sim PUBLIC amc_model amc_collision MuJoCo::mujoco PRIV
 target_compile_definitions(amc_sim PRIVATE AMC_MODELS_DIR="${AMC_MODELS_DIR}")
 amc_target_warnings(amc_sim)
 
+# M3: RRT-Connect, shortcutting, Cartesian moves, IK goal sets, pick-place sequencer.
+# Links amc_sim only for the scenario/cell types (BoxSpec, CellGeometry, homeConfiguration).
+add_library(amc_planning STATIC
+  planning/rrt_connect.cpp
+  planning/shortcut.cpp
+  planning/cartesian_path.cpp
+  planning/goal_set.cpp
+  planning/pick_place.cpp)
+add_library(amc::planning ALIAS amc_planning)
+target_link_libraries(amc_planning PUBLIC amc_collision amc_kinematics amc_sim)
+amc_target_warnings(amc_planning)
