@@ -8,3 +8,9 @@ __pycache__/
 .idea/
 *.log
 /tmp/
+# viewer (web app)
+viewer/node_modules/
+viewer/dist/
+viewer/test-results/
+viewer/playwright-report/
+viewer/screenshots/

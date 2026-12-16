@@ -1,0 +1,29 @@
+{
+  "name": "amc-viewer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser 3D viewer for arm-motion-control runs: recorded bundles and a live WebSocket stream.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "mock": "node dev/mock-live-server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "@types/ws": "^8.18.2",
+    "typescript": "~5.9",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7",
+    "ws": "^8.23.2"
+  }
+}

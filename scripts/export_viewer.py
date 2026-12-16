@@ -566,19 +566,22 @@ def export(args: argparse.Namespace) -> dict[str, Any]:
             entry["mesh"] = mesh_index[int(m.geom_dataid[g])]
         geoms.append(entry)
 
-    # Scene bounds over the whole run (for camera framing): geom AABB centres +- radius.
-    pts = []
-    for k in (0, F // 2, F - 1):
+    # Scene bounds swept over the run (camera framing): world AABB of every drawn geom, from
+    # MuJoCo's local geom_aabb (centre, half size) rotated into the world, on every 10th frame.
+    lo_b = np.full(3, np.inf)
+    hi_b = np.full(3, -np.inf)
+    for k in sorted(set(range(0, F, 10)) | {F - 1}):
         d.qpos[:] = qpos_log[rows[k]]
         mujoco.mj_kinematics(m, d)
         for g in range(m.ngeom):
-            if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_PLANE:
+            if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_PLANE or geom_class(m, g) == "collision":
                 continue
-            r = float(m.geom_rbound[g])
-            pts.append(d.geom_xpos[g] - r)
-            pts.append(d.geom_xpos[g] + r)
-    pts_a = np.array(pts)
-    bounds = {"min": pts_a.min(0).tolist(), "max": pts_a.max(0).tolist()}
+            rot = d.geom_xmat[g].reshape(3, 3)
+            c = d.geom_xpos[g] + rot @ m.geom_aabb[g, :3]
+            h = np.abs(rot) @ m.geom_aabb[g, 3:]
+            lo_b = np.minimum(lo_b, c - h)
+            hi_b = np.maximum(hi_b, c + h)
+    bounds = {"min": [round(float(v), 5) for v in lo_b], "max": [round(float(v), 5) for v in hi_b]}
 
     joints = [{"name": m.joint(j).name, "label": label_of(m.joint(j).name),
                "type": "hinge" if m.jnt_type[j] == mujoco.mjtJoint.mjJNT_HINGE else "slide"}
