@@ -1,0 +1,11 @@
+M6 acceptance (bench/m6_acceptance): 20 benchmark trajectories (M5 reference paths, TOPP-RA at full speed, 25.16 s in total) + 0.25 s hold, 1 kHz; gains wn = 80.0 rad/s, zeta = 1 (PD: kp = M_ii(home) wn^2); velocity filter 100.0 Hz. Plant: friction [6, 6, 4, 1.5, 1.5, 1.5] N m, damping [2, 2, 2, 0.5, 0.5, 0.5] N m s/rad, encoder noise 20 urad + 19-bit quantisation, 1-cycle delay, torque saturation. Mismatch: link mass and inertia x[1.1, 1.1, 1.1, 1.1, 1.1, 0.9]
+controller        model     RMS joint err  max joint err  RMS tool err  max tool err  final tool err  max |tau|/limit  torque step RMS  saturated cycles
+pd_gravity        nominal    2.29e-03 rad   7.20e-03 rad     1.515 mm      4.353 mm      0.845 mm        0.730           0.0222           0
+computed_torque   nominal    2.60e-03 rad   7.74e-03 rad     1.057 mm      2.210 mm      0.960 mm        0.715           0.0265           0
+pd_gravity        mismatch   2.26e-03 rad   7.18e-03 rad     1.432 mm      4.236 mm      0.811 mm        0.726           0.0236           0
+computed_torque   mismatch   2.56e-03 rad   7.47e-03 rad     1.047 mm      2.146 mm      0.930 mm        0.713           0.0285           0
+PASS  computed torque, nominal model: max tool error 2.210 mm (target < 5 mm)
+info  computed torque, masses +-10%: max tool error 2.146 mm; PD + gravity: 4.353 mm nominal, 4.236 mm with mismatch
+info  every link x0.9 / x1.1 in the controller model: computed torque max tool error 2.363 / 2.120 mm (RMS 1.123 / 1.033 mm); PD + gravity 5.265 / 4.222 mm
+info  ideal plant (no friction, damping, noise, delay), nominal model: computed torque max tool error 0.5908 mm (RMS 0.2268 mm); PD + gravity 4.804 mm (RMS 1.199 mm)
+info  plotted path (m6_tracking.csv / m6_tracking.png): 13; gain sweep in m6_gain_sweep.csv; wall time 18.2 s

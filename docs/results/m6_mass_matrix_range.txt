@@ -1,0 +1,7 @@
+# scripts/m6_mass_matrix_range.py: 5000 configurations uniform within the joint limits (seed 0), MuJoCo mass matrix of cell.xml, including armature.
+joint                                   1       2       3       4       5       6
+M_ii(home) (kg m^2)                 1.046   2.219   0.819   0.129   0.109   0.100
+min M_ii(q) / M_ii(home)            0.325   0.350   0.674   0.947   1.000   1.000
+max M_ii(q) / M_ii(home)            3.777   1.688   1.008   1.000   1.000   1.000
+PD natural frequency / wn, min      0.515   0.770   0.996   1.000   1.000   1.000
+PD natural frequency / wn, max      1.754   1.689   1.218   1.028   1.000   1.000
