@@ -32,3 +32,6 @@ amc_add_test(test_trajectory
   trajectory/test_toppra.cpp
   trajectory/test_sampling.cpp)
 target_link_libraries(test_trajectory PRIVATE amc_dynamics_test_support)
+# M6
+amc_add_test(test_control control/test_controllers.cpp control/test_plant.cpp)
+target_link_libraries(test_control PRIVATE amc_control_test_support)

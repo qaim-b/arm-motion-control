@@ -13,3 +13,9 @@ target_include_directories(amc_dynamics_test_support PUBLIC ${CMAKE_CURRENT_SOUR
 target_link_libraries(amc_dynamics_test_support PUBLIC amc_test_support amc_trajectory amc_sim
   MuJoCo::mujoco)
 amc_target_warnings(amc_dynamics_test_support)
+
+# M6: benchmark trajectories, mismatched controller model, tracking summaries.
+add_library(amc_control_test_support STATIC control_checks.cpp)
+target_include_directories(amc_control_test_support PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(amc_control_test_support PUBLIC amc_dynamics_test_support amc_plant)
+amc_target_warnings(amc_control_test_support)
