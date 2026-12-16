@@ -71,6 +71,13 @@ struct Planner {
   }
 };
 
+void recordTree(const Tree& tree, int id, std::vector<TreeEdge>& out) {
+  for (std::size_t i = 0; i < tree.q.size(); ++i) {
+    const int parent = tree.parent[i];
+    if (parent >= 0) out.push_back({id, tree.q[static_cast<std::size_t>(parent)], tree.q[i]});
+  }
+}
+
 std::vector<JointVector> branch(const Tree& tree, int node) {
   std::vector<JointVector> out;
   for (int i = node; i >= 0; i = tree.parent[static_cast<std::size_t>(i)])
@@ -156,12 +163,17 @@ PlanResult planRrtConnect(const collision::CollisionChecker& checker, const Join
   const Planner planner{checker, options};
   Tree* a = &start_tree;
   Tree* b = &goal_tree;
+  const auto finish_trees = [&](PlanStatus status) {
+    result.tree_nodes = static_cast<int>(start_tree.q.size() + goal_tree.q.size());
+    if (options.record_tree) {
+      recordTree(start_tree, 0, result.tree);
+      recordTree(goal_tree, 1, result.tree);
+    }
+    return finish(status);
+  };
   for (int iter = 0; iter < options.max_iterations; ++iter) {
     result.iterations = iter + 1;
-    if (elapsed() > options.time_limit) {
-      result.tree_nodes = static_cast<int>(start_tree.q.size() + goal_tree.q.size());
-      return finish(PlanStatus::kTimeout);
-    }
+    if (elapsed() > options.time_limit) return finish_trees(PlanStatus::kTimeout);
     const JointVector q_rand = rng.uniform(lo, hi);
     int new_a = -1;
     if (planner.extend(*a, q_rand, new_a) != Extend::kTrapped) {
@@ -176,14 +188,12 @@ PlanResult planRrtConnect(const collision::CollisionChecker& checker, const Join
         head.insert(head.end(), tail.begin() + 1, tail.end());
         result.path = std::move(head);
         result.goal_index = goal_tree.root[static_cast<std::size_t>(g_node)];
-        result.tree_nodes = static_cast<int>(start_tree.q.size() + goal_tree.q.size());
-        return finish(PlanStatus::kSuccess);
+        return finish_trees(PlanStatus::kSuccess);
       }
     }
     std::swap(a, b);
   }
-  result.tree_nodes = static_cast<int>(start_tree.q.size() + goal_tree.q.size());
-  return finish(PlanStatus::kIterationLimit);
+  return finish_trees(PlanStatus::kIterationLimit);
 }
 
 }  // namespace amc::planning

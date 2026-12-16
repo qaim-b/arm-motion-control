@@ -94,6 +94,22 @@ TEST_F(PlannerTest, TreesFindAPathWhoseEveryEdgeIsCollisionFree) {
   expectDenseFree(checker(), r.path);
   std::cout << r.path.size() << " waypoints, " << r.tree_nodes << " nodes, " << r.iterations
             << " iterations, " << r.planning_time * 1e3 << " ms\n";
+  EXPECT_TRUE(r.tree.empty());  // not asked for
+
+  // record_tree: the same run (same seed), with every tree edge (one per non-root node).
+  o.record_tree = true;
+  const PlanResult traced = planRrtConnect(checker(), sim::homeConfiguration(), goal, o);
+  ASSERT_TRUE(traced.success());
+  EXPECT_EQ(traced.path, r.path);
+  EXPECT_EQ(static_cast<int>(traced.tree.size()), traced.tree_nodes - 2);  // two roots
+  bool start_tree = false;
+  bool goal_tree = false;
+  for (const TreeEdge& e : traced.tree) {
+    start_tree = start_tree || e.tree == 0;
+    goal_tree = goal_tree || e.tree == 1;
+    EXPECT_LE((e.child - e.parent).norm(), o.step + 1e-12);
+  }
+  EXPECT_TRUE(start_tree && goal_tree);
 }
 
 TEST_F(PlannerTest, SameSeedSamePathDifferentSeedDifferentPath) {

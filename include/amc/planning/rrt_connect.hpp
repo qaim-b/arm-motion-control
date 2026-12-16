@@ -36,6 +36,7 @@ struct RrtConnectOptions {
   int max_iterations = 1'000'000;
   std::uint64_t seed = 0;
   bool try_direct_first = true;  ///< straight start -> goal edges, nearest goal first
+  bool record_tree = false;      ///< copy both trees' edges into PlanResult::tree (visualisation)
 };
 
 enum class PlanStatus : std::uint8_t {
@@ -47,6 +48,13 @@ enum class PlanStatus : std::uint8_t {
 };
 [[nodiscard]] const char* toString(PlanStatus status) noexcept;
 
+/// One tree edge, parent -> child (record_tree).
+struct TreeEdge {
+  int tree = 0;  ///< 0 = start tree, 1 = goal tree
+  JointVector parent = JointVector::Zero();
+  JointVector child = JointVector::Zero();
+};
+
 struct PlanResult {
   PlanStatus status = PlanStatus::kTimeout;
   std::vector<JointVector> path;  ///< start, ..., goal; consecutive waypoints = checked edges
@@ -55,6 +63,7 @@ struct PlanResult {
   int tree_nodes = 0;          ///< nodes in both trees together
   bool direct = false;         ///< solved by a straight start -> goal edge
   double planning_time = 0.0;  ///< s
+  std::vector<TreeEdge> tree;  ///< both trees' edges when options.record_tree (else empty)
   [[nodiscard]] bool success() const noexcept { return status == PlanStatus::kSuccess; }
 };
 
