@@ -39,7 +39,8 @@ std::string defaultCellXmlPath() {
   return std::string(AMC_MODELS_DIR) + "/cell.xml";
 }
 
-Scenario generateScenario(const ScenarioConfig& config, const CellGeometry& cell) {
+Scenario generateScenario(const ScenarioConfig& config, const CellGeometry& cell,
+                          const BoxAcceptor& accept) {
   if (config.n_boxes < 1 || config.n_boxes > 4 * kColumns) {
     throw std::invalid_argument("ScenarioConfig: n_boxes must be in 1..16");
   }
@@ -70,9 +71,11 @@ Scenario generateScenario(const ScenarioConfig& config, const CellGeometry& cell
     box.layer = layer;
     bool placed = false;
     for (int attempt = 0; attempt <= kMaxRedraws; ++attempt) {
-      box.size = Vector3(rng.uniform(config.min_box_size, config.max_box_size),
-                         rng.uniform(config.min_box_size, config.max_box_size),
-                         rng.uniform(config.min_box_size, config.max_box_size));
+      // One draw per statement: the order of evaluation of function arguments is unspecified.
+      const double sx = rng.uniform(config.min_box_size, config.max_box_size);
+      const double sy = rng.uniform(config.min_box_size, config.max_box_size);
+      const double sz = rng.uniform(config.min_box_size, config.max_box_size);
+      box.size = Vector3(sx, sy, sz);
       box.mass = rng.uniform(config.min_box_mass, config.max_box_mass);
       const double yaw = rng.uniform(-kYawJitter, kYawJitter);
       const double dx = rng.uniform(-kPositionJitter, kPositionJitter);
@@ -89,14 +92,16 @@ Scenario generateScenario(const ScenarioConfig& config, const CellGeometry& cell
                   static_cast<float>(std::min(1.0, 0.54 * shade)),
                   static_cast<float>(std::min(1.0, 0.33 * shade)), 1.0F};
 
-      if ((box.topCenter() - cell.shoulder_center).norm() <= config.reach) {
+      const bool in_reach = (box.topCenter() - cell.shoulder_center).norm() <= config.reach;
+      if (in_reach && (!accept || accept(box))) {
         placed = true;
         break;
       }
       ++scenario.redraws;
     }
     if (!placed) {
-      throw std::runtime_error("generateScenario: cannot place " + box.name + " within reach");
+      throw std::runtime_error("generateScenario: cannot place " + box.name +
+                               " (out of reach or not accepted after 1000 redraws)");
     }
     column_top[static_cast<std::size_t>(column)] += kStackGap + box.size.z();
     scenario.boxes.push_back(box);

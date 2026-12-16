@@ -1,7 +1,8 @@
 // The scenario generator enforces the literal PLAN.md rule "every box within the UR5e's 850 mm
-// reach" (grasp point within 0.85 m of the shoulder). This test checks the stronger, practical
-// property: a top-down suction grasp of every box has an analytic IK solution inside the joint
-// limits and away from singularities, for many seeds.
+// reach" (grasp point within 0.85 m of the shoulder) and, in Simulation::create, the stronger
+// practical rule topDownGraspAcceptor(): a top-down suction grasp of every box has an analytic
+// IK solution inside the joint limits and away from singularities. This test generates 100
+// seeds with that acceptor and re-checks the property with its own grasp-pose code.
 
 #include <algorithm>
 #include <iostream>
@@ -34,6 +35,8 @@ TEST(CellReach, EveryBoxHasANonSingularTopDownGraspForManySeeds) {
   const sim::CellGeometry geometry = sim::readCellGeometry(cell.model());
   const RobotModel robot = RobotModel::fromMujoco(cell.model());
   const UrAnalyticIk ik(robot);
+  // Same acceptor as Simulation::create; the check below is an independent re-implementation.
+  const sim::BoxAcceptor accept = sim::topDownGraspAcceptor(robot);
 
   double worst_elbow = 1.0;
   double worst_wrist = 1.0;
@@ -42,7 +45,7 @@ TEST(CellReach, EveryBoxHasANonSingularTopDownGraspForManySeeds) {
   for (std::uint64_t seed = 0; seed < 100; ++seed) {
     sim::ScenarioConfig config;
     config.seed = seed;
-    const sim::Scenario scenario = sim::generateScenario(config, geometry);
+    const sim::Scenario scenario = sim::generateScenario(config, geometry, accept);
     redraws += scenario.redraws;
     for (const sim::BoxSpec& box : scenario.boxes) {
       const Pose target = topDownGrasp(box);

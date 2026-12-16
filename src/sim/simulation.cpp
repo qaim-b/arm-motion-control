@@ -1,10 +1,13 @@
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
 
 #include <amc/kinematics/forward_kinematics.hpp>
+#include <amc/kinematics/ur_analytic_ik.hpp>
 #include <amc/sim/simulation.hpp>
 
 namespace amc::sim {
@@ -104,6 +107,24 @@ JointVector homeConfiguration() noexcept {
   return q;
 }
 
+BoxAcceptor topDownGraspAcceptor(const RobotModel& robot, double min_margin) {
+  // The solver keeps a pointer to its model, so both live together in one shared object.
+  struct Checker {
+    explicit Checker(const RobotModel& r) : model(r), ik(model) {}
+    RobotModel model;
+    UrAnalyticIk ik;
+  };
+  auto checker = std::make_shared<const Checker>(robot);
+  return [checker, min_margin](const BoxSpec& box) {
+    for (const IkSolution& s : checker->ik.solve(box.topDownGrasp())) {
+      if (!s.within_limits) continue;
+      const UrSingularityMeasures m = checker->ik.singularity(s.q);
+      if (std::min({m.wrist, m.elbow, m.shoulder}) > min_margin) return true;
+    }
+    return false;
+  };
+}
+
 CellGeometry readCellGeometry(const mjModel& m) {
   CellGeometry cell;
   const int pallet = requireId(m, mjOBJ_BODY, "pallet");
@@ -172,7 +193,8 @@ Simulation Simulation::create(const ScenarioConfig& config) {
   // Compile the bare cell once to read its geometry, then add the boxes and compile again.
   std::unique_ptr<mjModel, ModelDeleter> cell_model(mj_compile(spec.get(), nullptr));
   if (!cell_model) fail(std::string("cannot compile cell: ") + mjs_getError(spec.get()));
-  Scenario scenario = generateScenario(config, readCellGeometry(*cell_model));
+  Scenario scenario = generateScenario(config, readCellGeometry(*cell_model),
+                                       topDownGraspAcceptor(RobotModel::fromMujoco(*cell_model)));
   cell_model.reset();
 
   addBoxes(spec.get(), scenario);

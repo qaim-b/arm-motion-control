@@ -28,6 +28,11 @@ namespace amc::sim {
 /// Static geometry of a compiled cell model (pallet top, shoulder centre).
 [[nodiscard]] CellGeometry readCellGeometry(const mjModel& model);
 
+/// BoxAcceptor used by Simulation::create: the box's top-down grasp (BoxSpec::topDownGrasp) has
+/// an analytic IK solution inside the joint limits whose three singularity measures
+/// (UrAnalyticIk::singularity) all exceed `min_margin`. Keeps its own copy of the robot model.
+[[nodiscard]] BoxAcceptor topDownGraspAcceptor(const RobotModel& robot, double min_margin = 0.05);
+
 class Simulation {
  public:
   /// Cell from config.cell_xml plus the boxes of generateScenario(config). Throws on errors.

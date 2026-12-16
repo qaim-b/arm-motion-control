@@ -1,3 +1,5 @@
+#include <random>
+
 #include <gtest/gtest.h>
 
 #include <amc/sim/scenario.hpp>
@@ -27,6 +29,30 @@ TEST(Scenario, SameSeedGivesIdenticalBoxes) {
     EXPECT_EQ(a.boxes[i].mass, b.boxes[i].mass);
     EXPECT_TRUE(a.boxes[i].pose.isApprox(b.boxes[i].pose, 0.0));
   }
+}
+
+// Pins the draw order: box_00's edges and mass are the first four draws of the stream, in the
+// order x, y, z, mass. Drawing several values inside one expression (e.g. Vector3(draw(), draw(),
+// draw())) has unspecified evaluation order; gcc and clang then built different scenes from the
+// same seed. CI runs this under both compilers.
+TEST(Scenario, DrawOrderIsFixedSoAllCompilersAgree) {
+  ScenarioConfig config;
+  config.seed = 42;
+  config.n_boxes = 1;
+  const Scenario s = generateScenario(config, testCell());
+  ASSERT_EQ(s.redraws, 0);
+  std::mt19937_64 engine(42);  // fully specified by the standard
+  const auto draw = [&engine](double lo, double hi) {
+    return lo + (hi - lo) * (static_cast<double>(engine() >> 11U) * 0x1.0p-53);
+  };
+  const double x = draw(config.min_box_size, config.max_box_size);
+  const double y = draw(config.min_box_size, config.max_box_size);
+  const double z = draw(config.min_box_size, config.max_box_size);
+  const double mass = draw(config.min_box_mass, config.max_box_mass);
+  EXPECT_EQ(s.boxes[0].size.x(), x);
+  EXPECT_EQ(s.boxes[0].size.y(), y);
+  EXPECT_EQ(s.boxes[0].size.z(), z);
+  EXPECT_EQ(s.boxes[0].mass, mass);
 }
 
 TEST(Scenario, DifferentSeedsDiffer) {
