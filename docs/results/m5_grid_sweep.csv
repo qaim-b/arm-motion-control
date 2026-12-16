@@ -1,0 +1,20 @@
+# bench/m5_acceptance: 20 reference paths, nominal and 4 kg payload (40 runs). Duration error vs interpolation at N = 8000; max limit ratio over every 1 kHz sample (our RNEA). failed = runs without a finite timing (status != success); the means are over the others.
+discretization,grid_intervals,failed,mean_duration_s,mean_rel_duration_error,max_rel_duration_error,max_limit_ratio,mean_solve_ms
+interpolation,8000,0,1.2580348,0,0,1,72.82
+interpolation,4000,0,1.2580729,2.669e-05,6.344e-05,1,27.64
+interpolation,2000,0,1.2581479,7.929e-05,0.0001903,1.00011,12.83
+interpolation,1000,0,1.2582989,0.0001851,0.0004421,1.00206,8.128
+interpolation,500,0,1.2586002,0.000396,0.0009458,1.00814,3.96
+interpolation,200,0,1.2595085,0.001033,0.002435,1.02206,1.359
+interpolation,100,0,1.2611263,0.002177,0.004968,1.05317,0.7246
+interpolation,50,0,1.2644595,0.004542,0.01024,1.08734,0.3042
+interpolation,25,0,1.2706202,0.008886,0.0238,1.24925,0.1404
+collocation,8000,0,1.2579934,2.957e-05,8.416e-05,1.00466,41.73
+collocation,4000,0,1.2579907,3.257e-05,0.0001054,1.01645,22.44
+collocation,2000,0,1.257986,3.841e-05,0.0001487,1.01746,9.869
+collocation,1000,0,1.2579808,5.568e-05,0.0002325,1.06717,5.354
+collocation,500,0,1.257993,0.000102,0.000358,1.24235,2.49
+collocation,200,0,1.2582451,0.0003758,0.002154,1.59189,0.937
+collocation,100,0,1.2601439,0.001619,0.01312,2.10071,0.5732
+collocation,50,0,1.2697298,0.008218,0.0551,2.6208,0.2588
+collocation,25,2,1.2713102,0.01662,0.07329,2.12329,0.1262

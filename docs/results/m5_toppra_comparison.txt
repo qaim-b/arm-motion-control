@@ -1,0 +1,5 @@
+M5 vs Python toppra 0.6.11 (scripts/m5_toppra_compare.py): same natural spline, grid (1000 intervals), limits and Interpolation discretisation; torque via MuJoCo 4.1.0 mj_inverse; seidel solver, ParametrizeConstAccel
+PASS  20 reference paths, no payload: duration within 2% on 20/20; max |ours/toppra - 1| = 2.22e-05%, mean 1.19e-05%
+info  same paths, 4 kg payload: within 2% on 20/20; max 2.22e-05%, mean 1.19e-05%; toppra failed on 0
+info  payload demonstration path: nominal ours 0.6551 s vs toppra 0.6551 s (-8.44e-06%), payload_4kg ours 0.7248 s vs toppra 0.7248 s (-1.96e-05%)
+info  spline: max |ours - scipy| over q, q', q'' at 11 points per path = 4.3e-14; max |sd_ours - sd_toppra| on the grid = 1.76e-06 1/s

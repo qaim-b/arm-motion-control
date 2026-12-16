@@ -1,0 +1,7 @@
+M5 acceptance (bench/m5_acceptance): 20 reference paths (via-point style, seed 5, 0 candidates redrawn because the spline left the joint limits); TOPP-RA N = 1000, interpolation discretisation; limits v = pi rad/s, a = 15 (joints 1-3) / 25 (wrists) rad/s^2, tau = model (150/28 N m); payload = 4 kg box
+PASS  Limits at 1 kHz (our RNEA): worst max(|qd|/v, |qdd|/a, |tau|/tau_max) = 1.00206 without payload, 1.00206 with 4 kg (need <= 1.01); position-limit violation 0.0e+00 rad; all 40 solved: yes
+PASS  Faster than the per-segment trapezoid on 20/20 paths: duration ratio trapezoid / TOPP-RA min 1.047, median 1.217, max 1.485; total 31.06 s vs 25.16 s (x1.234). The trapezoid ignores torque; its worst |tau|/tau_max = 0.554
+PASS  4 kg payload, demonstration path (depalletising lift): 0.655 s -> 0.725 s (x1.106); torque reaches 1.0000 of its limit (joint 2) on 371 torque-limited stages; without payload max 0.728. Phase plane: m5_phase_plane.png
+info  4 kg payload on the 20 reference paths: a torque limit reached (>= 99%) on 1/20 (without payload: 0/20); slower on 1/20, largest slowdown x1.004
+info  Stress set, uncorrelated zig-zag waypoints (same seed): faster than the trapezoid on 17/20, ratio min 0.987, median 1.067; worst limit ratio 1.00413
+info  TOPP-RA solve time (N = 1000, 3 RNEA + 2 LPs per grid point): mean 13.52 ms (Release); feed-forward torque vs re-computed RNEA max diff 0.0e+00 N m
