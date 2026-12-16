@@ -1,3 +1,4 @@
+# Measured on the earlier depalletising cell (12 boxes on a pallet, a place table and a gantry bar; models/cell.xml as of commit 559990c), before the kitchen reframe. Kitchen-scene results: docs/results/kitchen/.
 M3 acceptance, random queries (bench/m3_queries)
 PASS  RRT-Connect, 1000 seeded queries in the 12-box cell (start/goal uniform in the joint limits, clearance > 1 cm): 1000 solved within 1.0 s = 1.0000 (need >= 0.98); planning time median 1.91 ms, p95 28.15 ms, max 63.6 ms (all queries); 289 solved by the direct edge
 PASS  Dense 1 mm check (margin 0) of every returned path, raw and shortcut: 0 of 2000 paths collide; 19710139 samples, min clearance 0.0099 m

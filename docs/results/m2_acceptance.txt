@@ -1,3 +1,4 @@
+# Measured on the earlier depalletising cell (12 boxes on a pallet, a place table and a gantry bar; models/cell.xml as of commit 559990c), before the kitchen reframe. Kitchen-scene results: docs/results/kitchen/.
 M2 acceptance (bench/m2_acceptance)
 PASS  Distance vs MuJoCo mj_geomDistance: max error 2.331e-15 m over 90439 pairs MuJoCo reports separated (of 100000 random pairs; tol 1e-4); max error vs brute force 9.992e-16 m [11.2 s]
         sphere-sphere     16650 pairs,  15965 separated, max err vs MuJoCo 0.000e+00 m, vs brute force 0.000e+00 m, yes/no agree 16637/16637

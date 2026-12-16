@@ -1,3 +1,4 @@
+# Measured on the earlier depalletising cell (12 boxes on a pallet, a place table and a gantry bar; models/cell.xml as of commit 559990c), before the kitchen reframe. Kitchen-scene results: docs/results/kitchen/.
 M3 acceptance, full pick-place sequence (bench/m3_sequence)
 PASS  Full 12-box sequence on 20 seeds (0..19): 20 planned, 20 pass the re-check; planning time median 1.27 s, max 4.00 s per sequence
 PASS  Dense 1 mm check (margin 0, each segment in its own scene): 0 colliding segments; 4114801 samples; min clearance 0.0091 m (allowed contacts excluded)

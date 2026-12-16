@@ -1,4 +1,5 @@
 {
+"measured_on": "Measured on the earlier depalletising cell (12 boxes on a pallet, a place table and a gantry bar; models/cell.xml as of commit 559990c), before the kitchen reframe. Kitchen-scene results: docs/results/kitchen/.",
 "generated_by": "bench/m3_sequence",
 "seeds": 20,
 "first_seed": 0,

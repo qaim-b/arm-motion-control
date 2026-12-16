@@ -1,3 +1,4 @@
+# Measured on the earlier depalletising cell (12 boxes on a pallet, a place table and a gantry bar; models/cell.xml as of commit 559990c), before the kitchen reframe. Kitchen-scene results: docs/results/kitchen/.
 pick waypoint 0.10 m above box_11
 seed 0: 12 boxes (0 redraws), model nq=90 nv=78 nbody=25
 simulated 9.00 s in 9000 steps, wall 0.64 s (14.2x real time)
