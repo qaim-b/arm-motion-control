@@ -50,6 +50,14 @@ CheckOptions:
     value: CamelCase
   - key: readability-identifier-naming.ConstexprVariablePrefix
     value: k
+  # Maths names stay as in the equations: J, R, T, JtWJ, world_T_tool, R_target.
+  - key: readability-identifier-naming.VariableIgnoredRegexp
+    value: '^([A-Z][A-Za-z0-9]*(_[a-z0-9_]+)?|[a-z0-9]+(_[A-Z][A-Za-z0-9]*)+(_[a-z0-9]+)*)$'
+  - key: readability-identifier-naming.ParameterIgnoredRegexp
+    value: '^([A-Z][A-Za-z0-9]*(_[a-z0-9_]+)?|[a-z0-9]+(_[A-Z][A-Za-z0-9]*)+(_[a-z0-9]+)*)$'
+  # MuJoCo C types (forward declarations).
+  - key: readability-identifier-naming.StructIgnoredRegexp
+    value: '^mj[A-Za-z]*_$'
   - key: readability-braces-around-statements.ShortStatementLines
     value: '1'
 ...

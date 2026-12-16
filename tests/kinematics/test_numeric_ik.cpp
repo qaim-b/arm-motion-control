@@ -44,7 +44,9 @@ TEST(NumericIk, StaysWithinJointLimits) {
   const NumericIk ik(robot);
   testing::ConfigSampler sampler(robot, 22);
   for (int n = 0; n < 300; ++n) {
-    const NumericIkResult r = ik.solve(toolPose(robot, sampler.sample()), sampler.sample());
+    const JointVector target = sampler.sample();
+    const JointVector seed = sampler.sample();
+    const NumericIkResult r = ik.solve(toolPose(robot, target), seed);
     EXPECT_TRUE(robot.withinLimits(r.q)) << r.q.transpose();
   }
 }

@@ -9,7 +9,9 @@ function(amc_add_test name)
     AMC_MODELS_DIR="${AMC_MODELS_DIR}"
     AMC_MENAGERIE_UR5E_DIR="${PROJECT_SOURCE_DIR}/third_party/mujoco_menagerie/universal_robots_ur5e")
   amc_target_warnings(${name})
-  gtest_discover_tests(${name} DISCOVERY_TIMEOUT 120 PROPERTIES TIMEOUT 900)
+  # PRE_TEST: list the tests when ctest runs, not at build time, so building never executes a
+  # test binary (the tsan build must succeed even where TSan cannot run; see M0 note).
+  gtest_discover_tests(${name} DISCOVERY_MODE PRE_TEST DISCOVERY_TIMEOUT 120 PROPERTIES TIMEOUT 900)
 endfunction()
 
 amc_add_test(test_sim sim/test_scenario.cpp sim/test_simulation.cpp)
