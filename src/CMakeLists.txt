@@ -29,3 +29,12 @@ add_library(amc::sim ALIAS amc_sim)
 target_link_libraries(amc_sim PUBLIC amc_model MuJoCo::mujoco PRIVATE amc_kinematics)
 target_compile_definitions(amc_sim PRIVATE AMC_MODELS_DIR="${AMC_MODELS_DIR}")
 amc_target_warnings(amc_sim)
+
+# M4/M5: dynamics (spatial algebra, RNEA, CRBA) and trajectories (spline path, TOPP-RA).
+add_library(amc_dynamics STATIC
+  dynamics/dynamics_model.cpp
+  dynamics/rnea.cpp
+  dynamics/crba.cpp)
+add_library(amc::dynamics ALIAS amc_dynamics)
+target_link_libraries(amc_dynamics PUBLIC amc_model amc_kinematics)
+amc_target_warnings(amc_dynamics)

@@ -6,3 +6,10 @@ target_link_libraries(amc_test_support PUBLIC amc_kinematics amc_model MuJoCo::m
 target_compile_definitions(amc_test_support PRIVATE
   AMC_MODELS_DIR="${AMC_MODELS_DIR}" AMC_RESULTS_DIR="${AMC_RESULTS_DIR}")
 amc_target_warnings(amc_test_support)
+
+# M4/M5: MuJoCo dynamics reference and the dynamics/trajectory acceptance checks.
+add_library(amc_dynamics_test_support STATIC dynamics_checks.cpp)
+target_include_directories(amc_dynamics_test_support PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(amc_dynamics_test_support PUBLIC amc_test_support amc_dynamics
+  MuJoCo::mujoco)
+amc_target_warnings(amc_dynamics_test_support)

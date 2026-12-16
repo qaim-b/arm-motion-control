@@ -22,3 +22,7 @@ amc_add_test(test_kinematics
   kinematics/test_ur_analytic_ik.cpp
   kinematics/test_numeric_ik.cpp
   kinematics/test_cell_reach.cpp)
+
+# M4/M5
+amc_add_test(test_dynamics dynamics/test_spatial.cpp dynamics/test_dynamics_model.cpp)
+target_link_libraries(test_dynamics PRIVATE amc_dynamics_test_support)
