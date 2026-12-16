@@ -87,8 +87,11 @@ TEST(RobotGeometry, EveryMeshTriangleIsInsideOneCapsuleOfItsBody) {
           std::array<Vector3, 3> tri;
           for (int k = 0; k < 3; ++k) {
             const int v = vadr + m.mesh_face[3 * (m.mesh_faceadr[mesh] + f) + k];
+            // mesh_vert is float in MuJoCo; widen explicitly.
+            const float* p = m.mesh_vert + 3 * v;
             tri[static_cast<std::size_t>(k)] =
-                T * Vector3(m.mesh_vert[3 * v], m.mesh_vert[3 * v + 1], m.mesh_vert[3 * v + 2]);
+                T * Vector3(static_cast<double>(p[0]), static_cast<double>(p[1]),
+                            static_cast<double>(p[2]));
           }
           tris.push_back(tri);
         }
