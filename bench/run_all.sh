@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the release preset and regenerate every M1 result file in docs/results/.
+# Build the release preset and regenerate every result file in docs/results/ (M1, M2).
 # Run inside the dev container from the repo root:
 #   scripts/dev.sh "bench/run_all.sh"
 set -euo pipefail
@@ -9,7 +9,8 @@ build=/ws/build/arm-motion-control/release
 mkdir -p "$out"
 
 cmake --preset release -DAMC_BUILD_BENCHMARKS=ON
-cmake --build --preset release --target m1_acceptance numeric_ik_sweep bench_kinematics
+cmake --build --preset release --target m1_acceptance numeric_ik_sweep bench_kinematics \
+  m2_acceptance bench_collision
 
 echo "== acceptance (writes $out/m1_acceptance.{json,txt}, m1_numeric_ik_iterations.csv)"
 status=0
@@ -26,5 +27,17 @@ echo "== timing benchmarks -> $out/m1_benchmarks.{txt,json}"
     --benchmark_report_aggregates_only=true --benchmark_min_time=0.5s \
     --benchmark_out="$out/m1_benchmarks.json" --benchmark_out_format=json
 } 2>&1 | tee "$out/m1_benchmarks.txt"
+
+echo "== M2 acceptance (writes $out/m2_acceptance.{json,txt}, m2_self_pairs.csv)"
+"$build/bench/m2_acceptance" "$out" 100000 || status=$?
+
+echo "== M2 timing benchmarks -> $out/m2_benchmarks.{txt,json}"
+{
+  echo "# $(date -u +%Y-%m-%dT%H:%M:%SZ) (container clock), $(nproc) CPUs:"
+  grep -m1 'model name' /proc/cpuinfo || true
+  "$build/bench/bench_collision" --benchmark_repetitions=5 \
+    --benchmark_report_aggregates_only=true --benchmark_min_time=0.5s \
+    --benchmark_out="$out/m2_benchmarks.json" --benchmark_out_format=json
+} 2>&1 | tee "$out/m2_benchmarks.txt"
 
 exit "$status"

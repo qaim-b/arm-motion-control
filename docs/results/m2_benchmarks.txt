@@ -1,0 +1,51 @@
+# 2026-12-16T11:40:01Z (container clock), 8 CPUs:
+model name	: 11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz
+2026-12-16T11:40:02+00:00
+Running /ws/build/arm-motion-control/release/bench/bench_collision
+Run on (8 X 3302.4 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x4)
+  L1 Instruction 32 KiB (x4)
+  L2 Unified 1280 KiB (x4)
+  L3 Unified 12288 KiB (x1)
+Load Average: 10.05, 16.06, 14.76
+***WARNING*** Library was built as DEBUG. Timings may be affected.
+---------------------------------------------------------------------------------------------
+Benchmark                                                   Time             CPU   Iterations
+---------------------------------------------------------------------------------------------
+BM_IsCollisionFree_FreeConfigs/margin_mm:0_mean          3339 ns         3042 ns            5
+BM_IsCollisionFree_FreeConfigs/margin_mm:0_median        3331 ns         2887 ns            5
+BM_IsCollisionFree_FreeConfigs/margin_mm:0_stddev         101 ns          319 ns            5
+BM_IsCollisionFree_FreeConfigs/margin_mm:0_cv            3.04 %         10.47 %             5
+BM_IsCollisionFree_FreeConfigs/margin_mm:10_mean         2468 ns         2456 ns            5
+BM_IsCollisionFree_FreeConfigs/margin_mm:10_median       2336 ns         2335 ns            5
+BM_IsCollisionFree_FreeConfigs/margin_mm:10_stddev        397 ns          401 ns            5
+BM_IsCollisionFree_FreeConfigs/margin_mm:10_cv          16.08 %         16.33 %             5
+BM_IsCollisionFree_RandomConfigs_mean                    2075 ns         2075 ns            5
+BM_IsCollisionFree_RandomConfigs_median                  2064 ns         2063 ns            5
+BM_IsCollisionFree_RandomConfigs_stddev                  96.1 ns         96.0 ns            5
+BM_IsCollisionFree_RandomConfigs_cv                      4.63 %          4.63 %             5
+BM_Clearance_FreeConfigs_mean                            7020 ns         7019 ns            5
+BM_Clearance_FreeConfigs_median                          7128 ns         7127 ns            5
+BM_Clearance_FreeConfigs_stddev                          1042 ns         1043 ns            5
+BM_Clearance_FreeConfigs_cv                             14.84 %         14.86 %             5
+BM_EdgeCheck_03rad_mean                                 46467 ns        45671 ns            5 steps_per_edge=19.6794
+BM_EdgeCheck_03rad_median                               44699 ns        44644 ns            5 steps_per_edge=19.6794
+BM_EdgeCheck_03rad_stddev                                6314 ns         4671 ns            5 steps_per_edge=0
+BM_EdgeCheck_03rad_cv                                   13.59 %         10.23 %             5 steps_per_edge=0.00%
+BM_Distance_CapsuleCapsule_mean                          57.2 ns         57.1 ns            5
+BM_Distance_CapsuleCapsule_median                        54.6 ns         54.4 ns            5
+BM_Distance_CapsuleCapsule_stddev                        8.69 ns         8.63 ns            5
+BM_Distance_CapsuleCapsule_cv                           15.20 %         15.12 %             5
+BM_Distance_CapsuleBox_Gjk_mean                           281 ns          280 ns            5
+BM_Distance_CapsuleBox_Gjk_median                         283 ns          281 ns            5
+BM_Distance_CapsuleBox_Gjk_stddev                        71.3 ns         71.3 ns            5
+BM_Distance_CapsuleBox_Gjk_cv                           25.42 %         25.45 %             5
+BM_Distance_BoxBox_Gjk_mean                               949 ns          923 ns            5
+BM_Distance_BoxBox_Gjk_median                             754 ns          754 ns            5
+BM_Distance_BoxBox_Gjk_stddev                             360 ns          324 ns            5
+BM_Distance_BoxBox_Gjk_cv                               37.93 %         35.13 %             5
+BM_SeparatedBy_CapsuleBox_mean                            275 ns          274 ns            5
+BM_SeparatedBy_CapsuleBox_median                          269 ns          268 ns            5
+BM_SeparatedBy_CapsuleBox_stddev                         37.1 ns         37.9 ns            5
+BM_SeparatedBy_CapsuleBox_cv                            13.49 %         13.82 %             5
