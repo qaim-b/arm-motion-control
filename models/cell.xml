@@ -16,11 +16,14 @@
   a shelf needs about item height + 0.40 m of free height above it (approach, wrist, margin):
     shelf_board_low  top z = -0.47, 0.57 m below the board above: items up to 0.17 m;
     shelf_board_mid  top z = +0.12, 0.67 m below the top: every item (up to 0.27 m).
-  Both heights and the unit's distance from the robot come from a reachability scan: every spot
-  of both levels has a collision-free place pose with a straight 10 or 5 cm descent for every
-  item height the level takes. Under the middle board the forearm has to come in nearly level,
-  which needs the 0.37 m gap between the counter and the unit; closer, the low level is out of
-  reach. The unit is 0.90 m wide inside (six 0.15 m spots per level).
+  The unit's distance from the robot comes from a reachability scan (bench/kitchen_shelf_reach,
+  docs/results/kitchen/shelf_reach.txt). As built, every spot of the middle level has a place
+  pose with a straight 10 or 5 cm descent for every tested item, and every spot of the low level
+  for items up to 0.10 m deep; deeper items reach only some low spots, so the sequencer uses
+  another spot or the middle level. Under the middle board the forearm has to come in nearly
+  level, which needs the 0.37 m gap between the counter and the unit: closer, less of the low
+  level is in reach; farther, the outer middle spots lose tall, deep items. The unit is 0.90 m
+  wide inside (six 0.15 m spots per level).
 
   Items are NOT in this file. amc::sim::Simulation::create() adds them from a seeded
   ScenarioConfig with MuJoCo's mjSpec API (free-floating grocery boxes on the counter, plus one

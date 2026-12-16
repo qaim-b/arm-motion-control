@@ -1,0 +1,230 @@
+Kitchen shelf reach (bench/kitchen_shelf_reach): place candidates per shelf spot on an
+empty shelf, (item yaw, IK branch) pairs with a straight place descent from 10 cm (or 5 cm,
+marked *) and a pre-place pose 1 cm clear. Items 0.07 m across; heights h and depths d as
+listed, each up to what the level takes. Columns are the six spots, left to right.
+
+Shelf unit front edge 0.42 m from the robot's axis
+  level 0 (shelf_board_low, top z -0.47 m, items up to 0.17 m): 52 of 90 cases placeable (items up to 0.10 m deep: 44 of 60); items with a spot 12 of 15; 38 cases with the 10 cm descent; fewest candidates 0
+    h 0.045 d 0.06:   0    0    0    0    0    0 
+    h 0.045 d 0.10:   0    0    0    0    0    0 
+    h 0.045 d 0.20:   0    0    0    0    0    0 
+    h 0.080 d 0.06:   4    4    0    0    4    4 
+    h 0.080 d 0.10:   4    4    0    0    4    4 
+    h 0.080 d 0.20:   2    0    0    0    0    2 
+    h 0.110 d 0.06:   4    4    4    4    4    4 
+    h 0.110 d 0.10:   4    4    2    2    4    4 
+    h 0.110 d 0.20:   2    0    0    0    0    2 
+    h 0.140 d 0.06:   4    4    4    4    4    4 
+    h 0.140 d 0.10:   4    4    4    4    4    4 
+    h 0.140 d 0.20:   2    0    0    0    0    2 
+    h 0.165 d 0.06:   4*   4*   4*   4*   4*   4*
+    h 0.165 d 0.10:   4*   4*   4*   4*   4*   4*
+    h 0.165 d 0.20:   2*   0    0    0    0    2*
+  level 1 (shelf_board_mid, top z 0.12 m, items up to 0.27 m): 144 of 144 cases placeable (items up to 0.10 m deep: 96 of 96); items with a spot 24 of 24; 126 cases with the 10 cm descent; fewest candidates 4
+    h 0.045 d 0.06:   8   12   16   16   12    8 
+    h 0.045 d 0.10:   8   12   16   16   12    8 
+    h 0.045 d 0.20:   4    6    8    8    6    4 
+    h 0.080 d 0.06:   8   12   16   16   12    8 
+    h 0.080 d 0.10:   8   12   16   16   12    8 
+    h 0.080 d 0.20:   4    6    8    8    6    4 
+    h 0.110 d 0.06:   8   12   16   16   12    8 
+    h 0.110 d 0.10:   8   12   16   16   12    8 
+    h 0.110 d 0.20:   4    4    8    8    4    4 
+    h 0.140 d 0.06:   8    8   16   16    8    8 
+    h 0.140 d 0.10:   8    8   16   16    8    8 
+    h 0.140 d 0.20:   4    6    4    4    6    4 
+    h 0.165 d 0.06:   8    8    8    8    8    8 
+    h 0.165 d 0.10:   8    8    8    8    8    8 
+    h 0.165 d 0.20:   4    6    4    4    6    4 
+    h 0.190 d 0.06:   8   12    8    8   12    8 
+    h 0.190 d 0.10:   8   12    8    8   12    8 
+    h 0.190 d 0.20:   4    6    8    8    6    4 
+    h 0.220 d 0.06:  12   12   16   16   12   12 
+    h 0.220 d 0.10:  12   12   16   16   12   12 
+    h 0.220 d 0.20:   6    8    8    8    8    6 
+    h 0.265 d 0.06:  16*  16*  16*  16*  16*  16*
+    h 0.265 d 0.10:  16*  14*  16*  16*  14*  16*
+    h 0.265 d 0.20:   8*   4*   8*   8*   4*   8*
+
+Shelf unit front edge 0.47 m from the robot's axis
+  level 0 (shelf_board_low, top z -0.47 m, items up to 0.17 m): 72 of 90 cases placeable (items up to 0.10 m deep: 56 of 60); items with a spot 14 of 15; 54 cases with the 10 cm descent; fewest candidates 0
+    h 0.045 d 0.06:   4    4    0    0    4    4 
+    h 0.045 d 0.10:   4    4    0    0    4    4 
+    h 0.045 d 0.20:   0    0    0    0    0    0 
+    h 0.080 d 0.06:   4    4    6    6    4    4 
+    h 0.080 d 0.10:   4    4    4    4    4    4 
+    h 0.080 d 0.20:   2    2    0    0    2    2 
+    h 0.110 d 0.06:   4    4    8    8    4    4 
+    h 0.110 d 0.10:   4    4    6    6    4    4 
+    h 0.110 d 0.20:   2    2    0    0    2    2 
+    h 0.140 d 0.06:   4    4    8    8    4    4 
+    h 0.140 d 0.10:   4    4    6    6    4    4 
+    h 0.140 d 0.20:   2    2*   0    0    2*   2 
+    h 0.165 d 0.06:   4*   4*   8*   8*   4*   4*
+    h 0.165 d 0.10:   4*   4*   6*   6*   4*   4*
+    h 0.165 d 0.20:   2*   2*   0    0    2*   2*
+  level 1 (shelf_board_mid, top z 0.12 m, items up to 0.27 m): 144 of 144 cases placeable (items up to 0.10 m deep: 96 of 96); items with a spot 24 of 24; 126 cases with the 10 cm descent; fewest candidates 4
+    h 0.045 d 0.06:  16   12   16   16   12   16 
+    h 0.045 d 0.10:  14   12   16   16   12   14 
+    h 0.045 d 0.20:   4    4    8    8    4    4 
+    h 0.080 d 0.06:  12   12   16   16   12   12 
+    h 0.080 d 0.10:  12   12   16   16   12   12 
+    h 0.080 d 0.20:   4    6    4    4    6    4 
+    h 0.110 d 0.06:  12    8   16   16    8   12 
+    h 0.110 d 0.10:  12    8   16   16    8   12 
+    h 0.110 d 0.20:   4    8    4    4    8    4 
+    h 0.140 d 0.06:  12   12    8    8   12   12 
+    h 0.140 d 0.10:  12   14    8    8   14   12 
+    h 0.140 d 0.20:   6    8    8    8    8    6 
+    h 0.165 d 0.06:  12   16    8    8   16   12 
+    h 0.165 d 0.10:  12   16    8    8   16   12 
+    h 0.165 d 0.20:   6    4   10   10    4    6 
+    h 0.190 d 0.06:  16   16   16   16   16   16 
+    h 0.190 d 0.10:  16   16   16   16   16   16 
+    h 0.190 d 0.20:   8    4   10   10    4    8 
+    h 0.220 d 0.06:  16   20   20   20   20   16 
+    h 0.220 d 0.10:  16   20   20   20   20   16 
+    h 0.220 d 0.20:   8    6    4    4    6    8 
+    h 0.265 d 0.06:  16*  16*  24*  24*  16*  16*
+    h 0.265 d 0.10:  16*  16*  22*  22*  16*  16*
+    h 0.265 d 0.20:   8*   8*   6*   6*   8*   8*
+
+Shelf unit front edge 0.52 m from the robot's axis (as built)
+  level 0 (shelf_board_low, top z -0.47 m, items up to 0.17 m): 80 of 90 cases placeable (items up to 0.10 m deep: 60 of 60); items with a spot 15 of 15; 60 cases with the 10 cm descent; fewest candidates 0
+    h 0.045 d 0.06:   8    8   12   12    8    8 
+    h 0.045 d 0.10:   8   10   10   10   10    8 
+    h 0.045 d 0.20:   2*   2    4    4    2    2*
+    h 0.080 d 0.06:   8    8    8    8    8    8 
+    h 0.080 d 0.10:   8    8    8    8    8    8 
+    h 0.080 d 0.20:   0    2    4    4    2    0 
+    h 0.110 d 0.06:   8    8    8    8    8    8 
+    h 0.110 d 0.10:   6    6    8    8    6    6 
+    h 0.110 d 0.20:   0    2    2*   2*   2    0 
+    h 0.140 d 0.06:   4    8    8    8    8    4 
+    h 0.140 d 0.10:   4    6    8    8    6    4 
+    h 0.140 d 0.20:   0    2    2*   2*   2    0 
+    h 0.165 d 0.06:   4*   6*   8*   8*   6*   4*
+    h 0.165 d 0.10:   4*   4*   8*   8*   4*   4*
+    h 0.165 d 0.20:   0    4*   0    0    4*   0 
+  level 1 (shelf_board_mid, top z 0.12 m, items up to 0.27 m): 144 of 144 cases placeable (items up to 0.10 m deep: 96 of 96); items with a spot 24 of 24; 126 cases with the 10 cm descent; fewest candidates 4
+    h 0.045 d 0.06:  16   24   28   28   24   16 
+    h 0.045 d 0.10:  16   22   28   28   22   16 
+    h 0.045 d 0.20:   6    8   12   12    8    6 
+    h 0.080 d 0.06:  16   20   32   32   20   16 
+    h 0.080 d 0.10:  16   20   28   28   20   16 
+    h 0.080 d 0.20:   6    8   16   16    8    6 
+    h 0.110 d 0.06:  16   24   24   24   24   16 
+    h 0.110 d 0.10:  16   24   24   24   24   16 
+    h 0.110 d 0.20:   6    8   16   16    8    6 
+    h 0.140 d 0.06:  16   24   28   28   24   16 
+    h 0.140 d 0.10:  16   24   32   32   24   16 
+    h 0.140 d 0.20:   6    8    8    8    8    6 
+    h 0.165 d 0.06:  16   24   32   32   24   16 
+    h 0.165 d 0.10:  16   20   32   32   20   16 
+    h 0.165 d 0.20:   6    8    8    8    8    6 
+    h 0.190 d 0.06:  16   16   32   32   16   16 
+    h 0.190 d 0.10:  16   16   32   32   16   16 
+    h 0.190 d 0.20:   4    8    8    8    8    4 
+    h 0.220 d 0.06:  16   16   32   32   16   16 
+    h 0.220 d 0.10:  16   16   24   24   16   16 
+    h 0.220 d 0.20:   4    8    8    8    8    4 
+    h 0.265 d 0.06:  16*  16*  16*  16*  16*  16*
+    h 0.265 d 0.10:  16*  16*  16*  16*  16*  16*
+    h 0.265 d 0.20:   4*   8*   8*   8*   8*   4*
+
+Shelf unit front edge 0.57 m from the robot's axis
+  level 0 (shelf_board_low, top z -0.47 m, items up to 0.17 m): 86 of 90 cases placeable (items up to 0.10 m deep: 60 of 60); items with a spot 15 of 15; 64 cases with the 10 cm descent; fewest candidates 0
+    h 0.045 d 0.06:   8    8   16   16    8    8 
+    h 0.045 d 0.10:   8    8   12   12    8    8 
+    h 0.045 d 0.20:   2    4    4    4    4    2 
+    h 0.080 d 0.06:   8    8   16   16    8    8 
+    h 0.080 d 0.10:   8    8   18   18    8    8 
+    h 0.080 d 0.20:   2*   4    4    4    4    2*
+    h 0.110 d 0.06:   8   10   12   12   10    8 
+    h 0.110 d 0.10:   8    8   12   12    8    8 
+    h 0.110 d 0.20:   2*   2    4    4    2    2*
+    h 0.140 d 0.06:   8    8    8    8    8    8 
+    h 0.140 d 0.10:   8    8    8    8    8    8 
+    h 0.140 d 0.20:   0    2    2*   2*   2    0 
+    h 0.165 d 0.06:   8*   8*   8*   8*   8*   8*
+    h 0.165 d 0.10:   6*  10*   8*   8*  10*   6*
+    h 0.165 d 0.20:   0    2*   2*   2*   2*   0 
+  level 1 (shelf_board_mid, top z 0.12 m, items up to 0.27 m): 140 of 144 cases placeable (items up to 0.10 m deep: 96 of 96); items with a spot 24 of 24; 122 cases with the 10 cm descent; fewest candidates 0
+    h 0.045 d 0.06:  16   24   24   24   24   16 
+    h 0.045 d 0.10:  16   20   24   24   20   16 
+    h 0.045 d 0.20:   4    8    8    8    8    4 
+    h 0.080 d 0.06:  16   20   24   24   20   16 
+    h 0.080 d 0.10:  16   16   28   28   16   16 
+    h 0.080 d 0.20:   4    8    8    8    8    4 
+    h 0.110 d 0.06:  16   16   32   32   16   16 
+    h 0.110 d 0.10:  16   16   32   32   16   16 
+    h 0.110 d 0.20:   4    8    8    8    8    4 
+    h 0.140 d 0.06:  16   16   32   32   16   16 
+    h 0.140 d 0.10:  16   16   24   24   16   16 
+    h 0.140 d 0.20:   4    8    8    8    8    4 
+    h 0.165 d 0.06:  16   16   16   16   16   16 
+    h 0.165 d 0.10:  16   16   16   16   16   16 
+    h 0.165 d 0.20:   4    8    8    8    8    4 
+    h 0.190 d 0.06:  16   16   16   16   16   16 
+    h 0.190 d 0.10:  16   16   16   16   16   16 
+    h 0.190 d 0.20:   4*   8    8    8    8    4*
+    h 0.220 d 0.06:  16   16   16   16   16   16 
+    h 0.220 d 0.10:  16   16   16   16   16   16 
+    h 0.220 d 0.20:   0    8    8    8    8    0 
+    h 0.265 d 0.06:  16*  16*  16*  16*  16*  16*
+    h 0.265 d 0.10:  16*  16*  16*  16*  16*  16*
+    h 0.265 d 0.20:   0    8*   8*   8*   8*   0 
+
+Shelf unit front edge 0.62 m from the robot's axis
+  level 0 (shelf_board_low, top z -0.47 m, items up to 0.17 m): 88 of 90 cases placeable (items up to 0.10 m deep: 60 of 60); items with a spot 15 of 15; 70 cases with the 10 cm descent; fewest candidates 0
+    h 0.045 d 0.06:   8    8    8    8    8    8 
+    h 0.045 d 0.10:   8    8    8    8    8    8 
+    h 0.045 d 0.20:   2    4    4    4    4    2 
+    h 0.080 d 0.06:   8    8    8    8    8    8 
+    h 0.080 d 0.10:   8    8    8    8    8    8 
+    h 0.080 d 0.20:   2    4    4    4    4    2 
+    h 0.110 d 0.06:   8    8    8    8    8    8 
+    h 0.110 d 0.10:   8    8    8    8    8    8 
+    h 0.110 d 0.20:   2    4    4    4    4    2 
+    h 0.140 d 0.06:   8    8    8    8    8    8 
+    h 0.140 d 0.10:   8    8    8    8    8    8 
+    h 0.140 d 0.20:   2*   4    4    4    4    2*
+    h 0.165 d 0.06:   8*   8*  20*  20*   8*   8*
+    h 0.165 d 0.10:   8*   8*  14*  14*   8*   8*
+    h 0.165 d 0.20:   0    2*   4*   4*   2*   0 
+  level 1 (shelf_board_mid, top z 0.12 m, items up to 0.27 m): 130 of 144 cases placeable (items up to 0.10 m deep: 92 of 96); items with a spot 24 of 24; 106 cases with the 10 cm descent; fewest candidates 0
+    h 0.045 d 0.06:  16   16   16   16   16   16 
+    h 0.045 d 0.10:  16   16   16   16   16   16 
+    h 0.045 d 0.20:   4    8    8    8    8    4 
+    h 0.080 d 0.06:  16   16   16   16   16   16 
+    h 0.080 d 0.10:  16   16   16   16   16   16 
+    h 0.080 d 0.20:   4    8    8    8    8    4 
+    h 0.110 d 0.06:  16   16   16   16   16   16 
+    h 0.110 d 0.10:  16   16   16   16   16   16 
+    h 0.110 d 0.20:   4*   8    8    8    8    4*
+    h 0.140 d 0.06:  16   16   16   16   16   16 
+    h 0.140 d 0.10:  16   16   16   16   16   16 
+    h 0.140 d 0.20:   4*   8    8    8    8    4*
+    h 0.165 d 0.06:  16   16   16   16   16   16 
+    h 0.165 d 0.10:  16   16   16   16   16   16 
+    h 0.165 d 0.20:   0    8    8    8    8    0 
+    h 0.190 d 0.06:  16   16   16   16   16   16 
+    h 0.190 d 0.10:  16*  16   16   16   16   16*
+    h 0.190 d 0.20:   0    8*   8    8    8*   0 
+    h 0.220 d 0.06:  16*  16   16   16   16   16*
+    h 0.220 d 0.10:   8*  16   16   16   16    8*
+    h 0.220 d 0.20:   0    8*   8    8    8*   0 
+    h 0.265 d 0.06:   0   16*  16*  16*  16*   0 
+    h 0.265 d 0.10:   0   16*  16*  16*  16*   0 
+    h 0.265 d 0.20:   0    0    8*   8*   0    0 
+
+Summary by front-edge distance: (spot, item) cases with a candidate, and items with a candidate at one or more spots
+  0.42 m:  level 0  52/90  items 12/15  level 1 144/144 items 24/24
+  0.47 m:  level 0  72/90  items 14/15  level 1 144/144 items 24/24
+  0.52 m (as built):  level 0  80/90  items 15/15  level 1 144/144 items 24/24
+  0.57 m:  level 0  86/90  items 15/15  level 1 140/144 items 24/24
+  0.62 m:  level 0  88/90  items 15/15  level 1 130/144 items 24/24
+
+PASS  As built, the level that takes every item has a place candidate at every spot for every tested item
+PASS  As built, every tested item has a place candidate at one or more spots of every level that takes it
+info  As built, level 0 reaches every spot for items up to 0.10 m deep (60 of 60 cases) but not every spot for 0.20 m deep items (20 of 30)
