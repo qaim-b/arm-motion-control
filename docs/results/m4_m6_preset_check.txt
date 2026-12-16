@@ -1,0 +1,34 @@
+Preset check, branch dynamics (M4-M6 at commit 4701c9f plus the worktree build-dir commit), 2026-12-16 UTC.
+One preset at a time in the dev container (scripts/dev.sh), each build tree deleted after use:
+  cmake --preset P && cmake --build --preset P -j3 && ctest --preset P -j2
+Disk guard from the host: stop the preset and delete its tree if C: has less than 2.5 GB free.
+Other builds were running on the same machine throughout. Load averages (1 / 5 / 15 min) are from
+/proc/loadavg in the container; the machine has 8 logical CPUs.
+
+asan   (Debug, GNU 13.3.0, -fsanitize=address,undefined, -fno-sanitize-recover=all, -Werror)
+  start 21:54:39Z, load 8.77 8.55 6.36
+  build   OK, 450 s, 0 compiler warnings; load after build 12.16 11.87 8.91
+  ctest   104/104 passed, 0 failed, 1670 s (exit 0); load after tests 15.59 12.58 12.11
+  slowest: ToppraTest.Acceptance_ReferencePathsRespectLimitsAndBeatTheBaseline 669.75 s,
+           ControlTest.Acceptance_ComputedTorqueKeepsTheToolWithin5mm 561.84 s,
+           NumericIk.Acceptance_ConvergesFromRandomSeeds 376.64 s
+  tree 1.5 GB, deleted at 22:29:59Z
+
+tsan   (Debug, GNU 13.3.0, ThreadSanitizer, run under setarch -R)
+  start 22:31:05Z, load 12.07 12.16 12.00
+  build   OK, 194 s, 0 compiler warnings; load after build 8.87 11.57 11.89
+  ctest   STOPPED BY THE DISK GUARD at 22:39:46Z (C: free 2415 MB). By then 52 of 104 tests had
+          run: 52 passed, 0 failed. Not a test failure: the remaining 52 did not run.
+          Ran: UrAnalyticIkTest 13, SpatialTest 7, SimulationTest 7, RobotModel 6, Scenario 5,
+               NumericIk 4, ForwardKinematics 3, Jacobian 2, SimulationFromFile 2, CellReach 1,
+               ModelFiles 1, DynamicsTest 1 (Acceptance_RneaMatchesMujocoInverseWithoutPayload).
+          Not run under tsan: the other DynamicsTest cases, all trajectory (M5) and control (M6)
+          tests. M4-M6 code is single-threaded, so tsan has little to find there; it still has
+          to be run to say so.
+  tree deleted by the guard
+
+clang-dev  not run: C: had 2.3 GB free after the tsan stop (< 2.5 GB).
+dev        not run: same reason.
+
+For reference, the release preset (g++-13 -O3) on the same code, run 2026-12-16 before the M6
+commits: "100% tests passed, 0 tests failed out of 104", total test time 189.43 s.
