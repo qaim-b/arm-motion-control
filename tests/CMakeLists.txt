@@ -31,3 +31,16 @@ amc_add_test(test_planning
   planning/test_rrt_connect.cpp
   planning/test_cartesian_path.cpp
   planning/test_pick_place.cpp)
+
+# M4/M5
+amc_add_test(test_dynamics dynamics/test_spatial.cpp dynamics/test_dynamics_model.cpp)
+target_link_libraries(test_dynamics PRIVATE amc_dynamics_test_support)
+amc_add_test(test_trajectory
+  trajectory/test_spline_path.cpp
+  trajectory/test_lp2d.cpp
+  trajectory/test_toppra.cpp
+  trajectory/test_sampling.cpp)
+target_link_libraries(test_trajectory PRIVATE amc_dynamics_test_support)
+# M6
+amc_add_test(test_control control/test_controllers.cpp control/test_plant.cpp)
+target_link_libraries(test_control PRIVATE amc_control_test_support)

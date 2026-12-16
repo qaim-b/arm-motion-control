@@ -1,0 +1,43 @@
+# 2026-12-16T05:34:45Z, 8 CPUs:
+model name	: 11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz
+2026-12-16T05:34:45+00:00
+Running /ws/build/amc-dyn/release/bench/bench_dynamics
+Run on (8 X 3302.4 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x4)
+  L1 Instruction 32 KiB (x4)
+  L2 Unified 1280 KiB (x4)
+  L3 Unified 12288 KiB (x1)
+Load Average: 4.48, 3.05, 2.36
+***WARNING*** Library was built as DEBUG. Timings may be affected.
+----------------------------------------------------------------------------------
+Benchmark                                        Time             CPU   Iterations
+----------------------------------------------------------------------------------
+BM_Rnea_mean                                   960 ns          960 ns            5
+BM_Rnea_median                                 951 ns          951 ns            5
+BM_Rnea_stddev                                25.4 ns         25.4 ns            5
+BM_Rnea_cv                                    2.64 %          2.64 %             5
+BM_RneaWithPayload_mean                        960 ns          960 ns            5
+BM_RneaWithPayload_median                      933 ns          933 ns            5
+BM_RneaWithPayload_stddev                     53.9 ns         53.9 ns            5
+BM_RneaWithPayload_cv                         5.61 %          5.61 %             5
+BM_Gravity_mean                                904 ns          904 ns            5
+BM_Gravity_median                              905 ns          905 ns            5
+BM_Gravity_stddev                             15.6 ns         15.6 ns            5
+BM_Gravity_cv                                 1.72 %          1.72 %             5
+BM_MassMatrixCrba_mean                        1047 ns         1047 ns            5
+BM_MassMatrixCrba_median                      1024 ns         1024 ns            5
+BM_MassMatrixCrba_stddev                      92.4 ns         92.5 ns            5
+BM_MassMatrixCrba_cv                          8.83 %          8.83 %             5
+BM_ForwardDynamics_mean                       2354 ns         2354 ns            5
+BM_ForwardDynamics_median                     2346 ns         2346 ns            5
+BM_ForwardDynamics_stddev                      105 ns          105 ns            5
+BM_ForwardDynamics_cv                         4.46 %          4.46 %             5
+BM_Reference_MujocoInverse_mean               3421 ns         3420 ns            5
+BM_Reference_MujocoInverse_median             3404 ns         3404 ns            5
+BM_Reference_MujocoInverse_stddev              213 ns          213 ns            5
+BM_Reference_MujocoInverse_cv                 6.22 %          6.22 %             5
+BM_Reference_MujocoMakeMAndFullM_mean         2109 ns         2108 ns            5
+BM_Reference_MujocoMakeMAndFullM_median       2180 ns         2180 ns            5
+BM_Reference_MujocoMakeMAndFullM_stddev        224 ns          224 ns            5
+BM_Reference_MujocoMakeMAndFullM_cv          10.63 %         10.64 %             5

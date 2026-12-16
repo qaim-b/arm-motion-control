@@ -53,3 +53,38 @@ add_library(amc_planning STATIC
 add_library(amc::planning ALIAS amc_planning)
 target_link_libraries(amc_planning PUBLIC amc_collision amc_kinematics amc_sim)
 amc_target_warnings(amc_planning)
+
+# M4/M5: dynamics (spatial algebra, RNEA, CRBA) and trajectories (spline path, TOPP-RA).
+add_library(amc_dynamics STATIC
+  dynamics/dynamics_model.cpp
+  dynamics/rnea.cpp
+  dynamics/crba.cpp)
+add_library(amc::dynamics ALIAS amc_dynamics)
+target_link_libraries(amc_dynamics PUBLIC amc_model amc_kinematics)
+amc_target_warnings(amc_dynamics)
+
+add_library(amc_trajectory STATIC
+  trajectory/spline_path.cpp
+  trajectory/lp2d.cpp
+  trajectory/toppra.cpp
+  trajectory/trajectory.cpp
+  trajectory/trapezoidal.cpp)
+add_library(amc::trajectory ALIAS amc_trajectory)
+target_link_libraries(amc_trajectory PUBLIC amc_dynamics)
+amc_target_warnings(amc_trajectory)
+
+# M6: joint controllers and velocity estimation (no MuJoCo), and the closed-loop plant
+# (MuJoCo side: friction, noise, delay, saturation) with the tracking runner.
+add_library(amc_control STATIC
+  control/joint_controllers.cpp
+  control/velocity_estimator.cpp)
+add_library(amc::control ALIAS amc_control)
+target_link_libraries(amc_control PUBLIC amc_dynamics amc_trajectory)
+amc_target_warnings(amc_control)
+
+add_library(amc_plant STATIC
+  sim/plant.cpp
+  sim/closed_loop.cpp)
+add_library(amc::plant ALIAS amc_plant)
+target_link_libraries(amc_plant PUBLIC amc_sim amc_control PRIVATE amc_kinematics)
+amc_target_warnings(amc_plant)

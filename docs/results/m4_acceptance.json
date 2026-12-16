@@ -1,0 +1,10 @@
+{
+"generated_by": "bench/m4_acceptance",
+"samples": 10000,
+"model": "models/cell.xml (UR5e, armature 0.1 kg m^2 per joint, damping 0); MuJoCo reference with constraints disabled",
+"payload": {"mass_kg": 4, "com_tool_m": [0.03, -0.02, 0.1], "box_size_m": [0.35, 0.25, 0.2]},
+"rnea_nominal": {"label": "nominal", "samples": 10000, "payload_mass_kg": 0, "qd_max_rad_s": 3.14159, "qdd_max_rad_s2": 20, "max_abs_error_Nm": 3.12639e-13, "max_relative_error": 7.26086e-14, "max_abs_torque_Nm": 157.14, "tolerance_Nm": 1e-06, "pass": true},
+"rnea_payload": {"label": "payload_4kg", "samples": 10000, "payload_mass_kg": 4, "qd_max_rad_s": 3.14159, "qdd_max_rad_s2": 20, "max_abs_error_Nm": 7.95808e-13, "max_relative_error": 7.81597e-14, "max_abs_torque_Nm": 348.121, "tolerance_Nm": 1e-06, "pass": true},
+"mass_matrix_nominal": {"label": "nominal", "samples": 10000, "max_abs_error": 1.02141e-14, "max_asymmetry": 0, "min_eigenvalue": 0.100228, "max_eigenvalue": 4.45464, "cholesky_failures": 0, "max_rnea_column_error": 2.66454e-15, "tolerance": 1e-09, "pass": true},
+"mass_matrix_payload": {"label": "payload_4kg", "samples": 10000, "max_abs_error": 2.4869e-14, "max_asymmetry": 0, "min_eigenvalue": 0.105788, "max_eigenvalue": 12.2966, "cholesky_failures": 0, "max_rnea_column_error": 5.32907e-15, "tolerance": 1e-09, "pass": true}
+}

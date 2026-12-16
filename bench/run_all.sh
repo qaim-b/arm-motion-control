@@ -52,4 +52,10 @@ echo "== Kitchen shelf reach (writes $out/kitchen/shelf_reach.txt)"
 mkdir -p "$out/kitchen"
 "$build/bench/kitchen_shelf_reach" "$out/kitchen" || status=$?
 
+echo "== M4 dynamics + M5 TOPP-RA (bench/run_m4_m5.sh)"
+AMC_BUILD_DIR="$build" bench/run_m4_m5.sh || status=$?
+
+echo "== M6 control (bench/run_m6.sh)"
+AMC_BUILD_DIR="$build" bench/run_m6.sh || status=$?
+
 exit "$status"

@@ -1,0 +1,21 @@
+{
+"generated_by": "bench/m6_acceptance",
+"trajectories": 20,
+"total_duration_s": 25.1635,
+"natural_frequency": 80,
+"damping_ratio": 1,
+"velocity_cutoff_hz": 100,
+"plant": {"frictionloss": [6, 6, 4, 1.5, 1.5, 1.5], "damping": [2, 2, 2, 0.5, 0.5, 0.5], "encoder_noise_rad": 2e-05, "encoder_resolution_rad": 1.19842e-05, "delay_cycles": 1},
+"mismatch_factors": [1.1, 1.1, 1.1, 1.1, 1.1, 0.9],
+"results": [
+  {"controller": "pd_gravity", "model": "nominal", "summary": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.00229039, "max_joint_error_rad": 0.00720291, "rms_ee_error_mm": 1.51484, "max_ee_error_mm": 4.35339, "max_final_ee_error_mm": 0.844757, "max_torque_ratio": 0.729972, "rms_torque_step": 0.0222153, "saturated_cycles": 0, "worst_run": 19}},
+  {"controller": "computed_torque", "model": "nominal", "summary": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.002596, "max_joint_error_rad": 0.00773861, "rms_ee_error_mm": 1.05707, "max_ee_error_mm": 2.21003, "max_final_ee_error_mm": 0.96044, "max_torque_ratio": 0.714824, "rms_torque_step": 0.0265039, "saturated_cycles": 0, "worst_run": 13}},
+  {"controller": "pd_gravity", "model": "mismatch", "summary": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.00226141, "max_joint_error_rad": 0.00718339, "rms_ee_error_mm": 1.43218, "max_ee_error_mm": 4.23617, "max_final_ee_error_mm": 0.811426, "max_torque_ratio": 0.726359, "rms_torque_step": 0.023589, "saturated_cycles": 0, "worst_run": 19}},
+  {"controller": "computed_torque", "model": "mismatch", "summary": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.0025602, "max_joint_error_rad": 0.00746838, "rms_ee_error_mm": 1.04684, "max_ee_error_mm": 2.14635, "max_final_ee_error_mm": 0.93031, "max_torque_ratio": 0.71272, "rms_torque_step": 0.0284572, "saturated_cycles": 0, "worst_run": 13}}
+],
+"ideal_plant": {"computed_torque": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.000334252, "max_joint_error_rad": 0.00104702, "rms_ee_error_mm": 0.226777, "max_ee_error_mm": 0.590836, "max_final_ee_error_mm": 1.98703e-06, "max_torque_ratio": 0.59345, "rms_torque_step": 0.00472288, "saturated_cycles": 0, "worst_run": 8}, "pd_gravity": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.000970037, "max_joint_error_rad": 0.00495559, "rms_ee_error_mm": 1.19929, "max_ee_error_mm": 4.80392, "max_final_ee_error_mm": 0.00132095, "max_torque_ratio": 0.59887, "rms_torque_step": 0.0026544, "saturated_cycles": 0, "worst_run": 19}},
+"uniform_mismatch": {"x0.9": {"pd_gravity": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.00236374, "max_joint_error_rad": 0.00719183, "rms_ee_error_mm": 1.69226, "max_ee_error_mm": 5.26545, "max_final_ee_error_mm": 1.24323, "max_torque_ratio": 0.711396, "rms_torque_step": 0.0203743, "saturated_cycles": 0, "worst_run": 19}, "computed_torque": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.0026557, "max_joint_error_rad": 0.0081613, "rms_ee_error_mm": 1.12304, "max_ee_error_mm": 2.36319, "max_final_ee_error_mm": 1.08329, "max_torque_ratio": 0.700738, "rms_torque_step": 0.024461, "saturated_cycles": 0, "worst_run": 4}}, "x1.1": {"pd_gravity": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.00224071, "max_joint_error_rad": 0.00718613, "rms_ee_error_mm": 1.41189, "max_ee_error_mm": 4.22198, "max_final_ee_error_mm": 0.804951, "max_torque_ratio": 0.711197, "rms_torque_step": 0.0240533, "saturated_cycles": 0, "worst_run": 19}, "computed_torque": {"runs": 20, "cycles": 30194, "rms_joint_error_rad": 0.00255267, "max_joint_error_rad": 0.00736089, "rms_ee_error_mm": 1.0326, "max_ee_error_mm": 2.12044, "max_final_ee_error_mm": 0.90426, "max_torque_ratio": 0.695262, "rms_torque_step": 0.0287641, "saturated_cycles": 0, "worst_run": 8}}},
+"target_max_ee_mm": 5,
+"pass": true,
+"plot_path": 13
+}
