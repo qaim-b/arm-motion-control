@@ -34,6 +34,7 @@ python3 scripts/export_viewer.py --model /ws/build/amc-viewer/demo/cell_seed0.mj
     --log /ws/build/amc-viewer/demo/demo_seed0.csv \
     --scenario /ws/build/amc-viewer/demo/scenario_seed0.json \
     --id seed0 --title "Waypoint run, seed 0" --producer "apps/demo_view --seed 0 --fps 1000" \
+    --description "Seeded cell with 12 items. The arm moves from home to above the top item, back home, to above the place table and home again, on the M0 joint PD controller without gravity compensation. No grasp yet: planning, time-optimal timing and model-based control arrive in later milestones." \
     --out viewer/public/data --manifest viewer/public/data/manifest.json
 
 # on the host, in viewer/
