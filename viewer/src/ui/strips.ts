@@ -215,6 +215,7 @@ export class Strips {
   }
 
   private redrawCache(): void {
+    this.decimalsCache.clear();
     const store = this.store!;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const C = this.colours;
@@ -496,11 +497,13 @@ export class Strips {
       const id = cell.ch.meta.id;
       const ok = cell.ch.series.sample(readT, tmp);
       const v = ok ? tmp[cell.joint] : NaN;
-      const key2 = `${id}:${cell.joint}`;
-      let d = this.decimalsCache.get(key2);
+      // One precision per column, from its widest row, so the decimal points line up.
+      let d = this.decimalsCache.get(id);
       if (d === undefined) {
-        d = decimals(cell.ch.meta.unit, cell.range[1] - cell.range[0]);
-        this.decimalsCache.set(key2, d);
+        let span = 0;
+        for (const c of this.cells) if (c.ch.meta.id === id) span = Math.max(span, c.range[1] - c.range[0]);
+        d = decimals(cell.ch.meta.unit, span);
+        this.decimalsCache.set(id, d);
       }
       const text = Number.isFinite(v) ? formatSigned(v, d) : '–';
       if (cell.value.textContent !== text) cell.value.textContent = text;

@@ -745,10 +745,10 @@ kbd {
 .readout {
   position: absolute;
   top: 2px;
-  right: 3px;
-  padding: 0 3px;
+  right: 0;
+  padding: 0 5px 0 4px;
   border-radius: 2px;
-  background: rgba(244, 245, 241, 0.88);
+  background: var(--plot); /* opaque: the value tag covers the trace instead of mixing with it */
   font: 500 12.5px/1.35 var(--font-narrow);
   pointer-events: none;
 }
@@ -860,10 +860,22 @@ code {
   border-radius: 3px;
 }
 
+.head-main {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
 .conn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.num[data-tone='warn'] {
+  color: var(--warn);
 }
 
 .conn-dot {
@@ -940,9 +952,9 @@ code {
 }
 
 .live-actions {
-  margin-top: 16px;
+  margin-top: 12px;
   display: grid;
-  gap: 14px;
+  gap: 8px;
 }
 
 .job-row {
@@ -1017,15 +1029,15 @@ code {
 }
 
 .estop-cap {
-  width: 52px;
-  height: 52px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #e44a5c 0%, var(--stop) 46%, #8e0a20 100%);
   box-shadow:
     0 0 0 6px var(--stop-ring),
     0 0 0 7px rgba(30, 38, 43, 0.35),
     0 4px 8px 6px rgba(30, 38, 43, 0.18);
-  margin: 7px;
+  margin: 7px 6px;
   transition: transform 80ms ease-out;
 }
 
@@ -1048,7 +1060,7 @@ code {
 }
 
 .cmd-message {
-  margin-top: 12px;
+  margin-top: 6px;
   min-height: 1.4em;
   font-size: 13px;
   color: var(--ink-2);
@@ -1066,6 +1078,18 @@ code {
   :root {
     --rail: 360px;
     --label-col: 100px;
+  }
+}
+
+/* Short screens (a 1280x720 screen share): six joint rows still fit beside the stage. */
+@media (max-height: 800px) and (min-width: 761px) {
+  .strips td {
+    height: 40px;
+  }
+
+  .rail-section {
+    padding-top: 13px;
+    padding-bottom: 14px;
   }
 }
 

@@ -33,6 +33,7 @@ export class LivePanel {
   private source: HTMLElement;
   private state: HTMLElement;
   private loop: HTMLElement;
+  private jitter: HTMLElement;
   private job: HTMLElement;
   private jobBar: HTMLElement;
   private jobFill: HTMLElement;
@@ -48,10 +49,11 @@ export class LivePanel {
     private itemLabel: (name: string) => string,
   ) {
     this.connText = el('span', {}, ['Connecting']);
-    this.conn = el('span', { class: 'conn', 'data-state': 'connecting' }, [el('span', { class: 'conn-dot', 'aria-hidden': 'true' }), this.connText]);
+    this.conn = el('span', { class: 'conn', 'data-state': 'connecting', role: 'status' }, [el('span', { class: 'conn-dot', 'aria-hidden': 'true' }), this.connText]);
     this.source = el('span', { class: 'source-tag' });
     this.state = el('span', { class: 'state', 'data-tone': 'calm' }, ['–']);
-    this.loop = el('span', { class: 'num' }, ['–']);
+    this.loop = el('span', { class: 'num', 'data-tone': 'calm' }, ['–']);
+    this.jitter = el('span', { class: 'num' }, ['–']);
     this.job = el('span', {}, ['None']);
     this.jobFill = el('span', { class: 'job-fill' });
     this.jobBar = el('span', { class: 'job-bar', role: 'progressbar', 'aria-label': 'Job progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', hidden: true }, [this.jobFill]);
@@ -69,13 +71,19 @@ export class LivePanel {
     this.estopBtn.addEventListener('click', () => this.run('Emergency stop', { cmd: 'estop' }));
 
     this.root = el('section', { class: 'rail-section live-panel', 'aria-labelledby': 'live-title' }, [
-      el('div', { class: 'section-head' }, [el('h2', { id: 'live-title' }, ['Controller']), this.source]),
+      el('div', { class: 'section-head' }, [
+        el('div', { class: 'head-main' }, [el('h2', { id: 'live-title' }, ['Controller']), this.conn]),
+        this.source,
+      ]),
       el('dl', { class: 'kv-list' }, [
-        el('div', { class: 'kv' }, [el('dt', {}, ['Connection']), el('dd', {}, [this.conn])]),
         el('div', { class: 'kv' }, [el('dt', {}, ['State']), el('dd', {}, [this.state])]),
-        el('div', { class: 'kv', title: 'Measured by the server: loop rate, and the deviation of each period from nominal (median and maximum over the last second)' }, [
+        el('div', { class: 'kv', title: 'Measured by the server over the last second: loop rate, against the nominal rate' }, [
           el('dt', {}, ['Control loop']),
           el('dd', {}, [this.loop]),
+        ]),
+        el('div', { class: 'kv', title: 'Measured by the server over the last second: how far each loop period was from nominal, median and maximum' }, [
+          el('dt', {}, ['Loop jitter']),
+          el('dd', {}, [this.jitter]),
         ]),
         el('div', { class: 'kv' }, [el('dt', {}, ['Job']), el('dd', { class: 'job' }, [this.job, this.jobBar])]),
       ]),
@@ -129,8 +137,12 @@ export class LivePanel {
     if (this.state.textContent !== name) this.state.textContent = name;
     this.state.dataset.tone = STATE_TONE[s.state] ?? 'calm';
     if (s.loop) {
-      const t = `${s.loop.rate_hz.toFixed(0)} Hz, jitter ${fmtUs(s.loop.jitter_p50_us)} median, ${fmtUs(s.loop.jitter_max_us)} max`;
-      if (this.loop.textContent !== t) this.loop.textContent = t;
+      const target = s.loop.period_us ? 1e6 / s.loop.period_us : null;
+      const rate = `${fmtHz(s.loop.rate_hz)}${target ? ` of ${fmtHz(target)}` : ''}`;
+      if (this.loop.textContent !== rate) this.loop.textContent = rate;
+      this.loop.dataset.tone = target && s.loop.rate_hz < 0.9 * target ? 'warn' : 'calm';
+      const jit = `${fmtUs(s.loop.jitter_p50_us)} median, ${fmtUs(s.loop.jitter_max_us)} max`;
+      if (this.jitter.textContent !== jit) this.jitter.textContent = jit;
     }
     if (s.job) {
       const pct = Math.round(Math.min(1, Math.max(0, s.job.progress)) * 100);
@@ -170,5 +182,10 @@ export class LivePanel {
 }
 
 function fmtUs(us: number): string {
-  return us >= 1000 ? `${(us / 1000).toFixed(2)} ms` : `${us.toFixed(0)} µs`;
+  if (us >= 100_000) return `${(us / 1000).toFixed(0)} ms`;
+  return us >= 1000 ? `${(us / 1000).toFixed(1)} ms` : `${us.toFixed(0)} µs`;
+}
+
+function fmtHz(hz: number): string {
+  return `${hz.toFixed(0)} Hz`; // same unit for the measured and the nominal rate
 }

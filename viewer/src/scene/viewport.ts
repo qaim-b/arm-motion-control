@@ -340,14 +340,17 @@ export class Viewport {
     if (!store || !store.tool || key === this.stopsKey) return;
     this.stopsKey = key;
     this.stopGroup.clear();
-    const ringGeo = new THREE.TorusGeometry(0.03, 0.004, 10, 40);
-    const dotGeo = new THREE.SphereGeometry(0.011, 18, 12);
-    const mat = new THREE.MeshBasicMaterial({ color: STOP_COLOR });
+    // Ring where the stop was commanded, dot where the arm came to rest. Both draw on top of the
+    // geometry so a stop inside the item stack stays visible.
+    const ringGeo = new THREE.TorusGeometry(0.045, 0.007, 10, 48);
+    const dotGeo = new THREE.SphereGeometry(0.016, 18, 12);
+    const mat = new THREE.MeshBasicMaterial({ color: STOP_COLOR, depthTest: false, depthWrite: false, transparent: true });
     const tool = store.tool;
     for (const s of stops) {
       const p = [0, 0, 0];
       tool.sample(s.t0, p);
       const ring = new THREE.Mesh(ringGeo, mat);
+      ring.renderOrder = 10;
       ring.position.set(p[0], p[1], p[2]);
       this.stopGroup.add(ring);
       if (s.tEnd === null) continue;
@@ -363,6 +366,7 @@ export class Viewport {
         this.stopGroup.add(new Line2(geo, this.lineMaterial(STOP_COLOR, 3.2)));
       }
       const dot = new THREE.Mesh(dotGeo, mat);
+      dot.renderOrder = 10;
       dot.position.set(e[0], e[1], e[2]);
       this.stopGroup.add(dot);
     }
