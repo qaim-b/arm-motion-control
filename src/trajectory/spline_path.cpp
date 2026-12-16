@@ -99,4 +99,20 @@ void SplinePath::evaluate(double s, JointVector& q, JointVector& dq,
   ddq = 2.0 * seg.c + 6.0 * t * seg.d;
 }
 
+std::vector<double> SplinePath::knotGrid(int intervals, int min_stages) const {
+  if (intervals < 1 || min_stages < 1) {
+    throw std::invalid_argument("SplinePath::knotGrid: intervals and min_stages must be >= 1");
+  }
+  std::vector<double> grid{knots_.front()};
+  for (std::size_t k = 0; k + 1 < knots_.size(); ++k) {
+    const double s0 = knots_[k];
+    const double h = knots_[k + 1] - s0;
+    const int m = std::max(min_stages, static_cast<int>(std::ceil(h * intervals)));
+    for (int i = 1; i < m; ++i)
+      grid.push_back(s0 + h * static_cast<double>(i) / static_cast<double>(m));
+    grid.push_back(knots_[k + 1]);
+  }
+  return grid;
+}
+
 }  // namespace amc::trajectory

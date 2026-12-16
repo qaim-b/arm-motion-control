@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <stdexcept>
 #include <vector>
 
@@ -253,6 +254,62 @@ TEST_F(ToppraTest, Acceptance_ReferencePathsRespectLimitsAndBeatTheBaseline) {
         testing::checkLimits(traj_loaded, robot, limits, toppra_loaded.torqueLimits(), loaded);
     EXPECT_TRUE(check_loaded.pass()) << "path " << k << ": " << testing::toJson(check_loaded);
   }
+}
+
+// Three waypoints close together with a turn at the middle one, between two long edges (the
+// shape of seed 0's transfer 45 in the kitchen run, docs/notes/M7-kitchen-run.md). The knot
+// between the two short intervals gets q'' of about 1.5 |D_k - D_k-1| / h, huge for a short h.
+// q'' is piecewise linear, so the peak is at the knot. A uniform grid steps over it and the
+// timing exceeds the limits there; SplinePath::knotGrid puts the knots on the grid and the
+// limits hold. Sampled every 0.1 ms: the peak is shorter than 1 ms.
+TEST_F(ToppraTest, KnotGridKeepsTheLimitsWhereWaypointsAreClose) {
+  const dynamics::DynamicsModel nominal(robot);
+  const KinematicLimits limits = KinematicLimits::ur5e();
+  const Toppra toppra(limits, nominal);
+  const JointVector q0 = (JointVector() << 0.0, -1.6, 1.6, -1.6, -1.6, 0.0).finished();
+  const JointVector q1 = q0 + (JointVector() << 0.8, -0.3, 0.4, 0.2, 0.3, 0.1).finished();
+  const JointVector q2 = q1 + (JointVector() << 3e-4, 0.0, 0.0, 0.0, 3e-4, 0.0).finished();
+  const JointVector q3 = q2 + (JointVector() << 3e-4, 0.0, 0.0, 0.0, -3e-4, 0.0).finished();
+  const JointVector q4 = q3 + (JointVector() << 0.6, 0.4, -0.5, 0.3, -0.2, 0.4).finished();
+  const std::vector<JointVector> waypoints{q0, q1, q2, q3, q4};
+  const SplinePath path(waypoints);
+  constexpr int kIntervals = 1000;
+
+  const std::vector<double> grid = path.knotGrid(kIntervals);
+  ASSERT_GE(grid.size(), 2U);
+  EXPECT_EQ(grid.front(), 0.0);
+  EXPECT_EQ(grid.back(), path.sEnd());
+  for (std::size_t i = 1; i < grid.size(); ++i) {
+    EXPECT_GT(grid[i], grid[i - 1]);
+    EXPECT_LE(grid[i] - grid[i - 1], 1.0 / kIntervals + 1e-15);
+  }
+  for (const double knot : path.knots())
+    EXPECT_NE(std::find(grid.begin(), grid.end(), knot), grid.end()) << "knot " << knot;
+  // Every knot interval has at least the default 16 stages, and the total stays bounded.
+  for (std::size_t k = 0; k + 1 < path.knots().size(); ++k) {
+    const auto stages = std::count_if(grid.begin(), grid.end(), [&](double s) {
+      return s > path.knots()[k] && s <= path.knots()[k + 1];
+    });
+    EXPECT_GE(stages, 16) << "knot interval " << k;
+  }
+  EXPECT_LE(grid.size() - 1, static_cast<std::size_t>(kIntervals) + 17 * path.segments().size());
+  EXPECT_THROW(static_cast<void>(path.knotGrid(0)), std::invalid_argument);
+  EXPECT_THROW(static_cast<void>(path.knotGrid(kIntervals, 0)), std::invalid_argument);
+
+  const auto check = [&](const PathParameterization& p) {
+    const TimedPath timed(path, p);
+    return testing::checkLimits(sampleTrajectory(timed, 1e-4, &nominal), robot, limits,
+                                toppra.torqueLimits(), nominal);
+  };
+  ToppraOptions uniform_options;
+  uniform_options.grid_intervals = kIntervals;
+  const testing::LimitCheck uniform = check(Toppra(limits, nominal, uniform_options).solve(path));
+  const testing::LimitCheck knots = check(toppra.solve(path, grid));
+  // The case must be a real stress case for the uniform grid, or the second check shows nothing.
+  EXPECT_GT(uniform.maxRatio(), 1.01) << testing::toJson(uniform);
+  EXPECT_TRUE(knots.pass()) << testing::toJson(knots);
+  std::printf("uniform grid: max ratio %.3f; knot grid: max ratio %.4f (%zu stages)\n",
+              uniform.maxRatio(), knots.maxRatio(), grid.size() - 1);
 }
 
 // PLAN.md M5: with a 4 kg payload the torque limits become active and the trajectory slows down.

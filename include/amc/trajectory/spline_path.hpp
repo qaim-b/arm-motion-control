@@ -68,6 +68,20 @@ class SplinePath final : public JointPath {
   /// Sum of joint-space distances between consecutive waypoints (rad).
   [[nodiscard]] double chordLength() const noexcept { return chord_length_; }
 
+  /// A TOPP-RA grid (Toppra::solve(path, grid)) that contains every knot: knot interval k is
+  /// split into max(min_stages, ceil(h_k * intervals)) equal stages. No stage is longer than
+  /// 1 / intervals, and the grid has at most intervals + (min_stages + 1) * segments stages.
+  /// Why the knots: q'' of a cubic spline is piecewise linear in s, so its extremes are at the
+  /// knots. Where waypoints are close together with a turn (shortcutting leaves such zig-zags in
+  /// planner paths), q'' peaks sharply at the knot between two short intervals. A uniform grid
+  /// steps over it, never sees the peak, and the timing exceeds the acceleration and torque
+  /// limits there. Why several stages per interval: across such a short, sharply curved
+  /// interval q' also turns, and the limits are imposed only at stage ends. The measurements
+  /// behind the default of 16 are in docs/notes/M7-kitchen-run.md (docs/results/kitchen/
+  /// m7_knot_grid.txt; test: ToppraTest.KnotGridKeepsTheLimitsWhereWaypointsAreClose).
+  /// Throws std::invalid_argument if intervals < 1 or min_stages < 1.
+  [[nodiscard]] std::vector<double> knotGrid(int intervals, int min_stages = 16) const;
+
  private:
   Options options_;
   std::vector<JointVector> waypoints_;
