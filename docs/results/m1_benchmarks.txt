@@ -1,0 +1,39 @@
+# 2026-12-16T04:36:59Z (container clock), 8 CPUs:
+model name	: 11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz
+2026-12-16T04:36:59+00:00
+Running /ws/build/arm-motion-control/release/bench/bench_kinematics
+Run on (8 X 3302.4 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x4)
+  L1 Instruction 32 KiB (x4)
+  L2 Unified 1280 KiB (x4)
+  L3 Unified 12288 KiB (x1)
+Load Average: 2.20, 4.03, 4.91
+***WARNING*** Library was built as DEBUG. Timings may be affected.
+-------------------------------------------------------------------------------
+Benchmark                                     Time             CPU   Iterations
+-------------------------------------------------------------------------------
+BM_ForwardKinematicsAllFrames_mean          436 ns          436 ns            5
+BM_ForwardKinematicsAllFrames_median        444 ns          444 ns            5
+BM_ForwardKinematicsAllFrames_stddev       21.6 ns         21.6 ns            5
+BM_ForwardKinematicsAllFrames_cv           4.95 %          4.95 %             5
+BM_ToolJacobianIncludingFk_mean             517 ns          517 ns            5
+BM_ToolJacobianIncludingFk_median           515 ns          515 ns            5
+BM_ToolJacobianIncludingFk_stddev          30.5 ns         30.4 ns            5
+BM_ToolJacobianIncludingFk_cv              5.89 %          5.89 %             5
+BM_ToolJacobianFromFk_mean                 48.0 ns         48.0 ns            5
+BM_ToolJacobianFromFk_median               49.0 ns         49.0 ns            5
+BM_ToolJacobianFromFk_stddev               3.26 ns         3.26 ns            5
+BM_ToolJacobianFromFk_cv                   6.78 %          6.78 %             5
+BM_AnalyticIkAllSolutions_mean             2393 ns         2392 ns            5
+BM_AnalyticIkAllSolutions_median           2423 ns         2423 ns            5
+BM_AnalyticIkAllSolutions_stddev            124 ns          124 ns            5
+BM_AnalyticIkAllSolutions_cv               5.17 %          5.17 %             5
+BM_NumericIkRandomSeed_mean               14138 ns        14137 ns            5 iters_per_solve=14.4998
+BM_NumericIkRandomSeed_median             14019 ns        14018 ns            5 iters_per_solve=14.4998
+BM_NumericIkRandomSeed_stddev               513 ns          512 ns            5 iters_per_solve=188.486n
+BM_NumericIkRandomSeed_cv                  3.63 %          3.63 %             5 iters_per_solve=0.00%
+BM_NumericIkNearbySeed_mean                3220 ns         3220 ns            5 iters_per_solve=3.10549
+BM_NumericIkNearbySeed_median              3203 ns         3203 ns            5 iters_per_solve=3.10549
+BM_NumericIkNearbySeed_stddev              67.5 ns         67.5 ns            5 iters_per_solve=0
+BM_NumericIkNearbySeed_cv                  2.10 %          2.10 %             5 iters_per_solve=0.00%

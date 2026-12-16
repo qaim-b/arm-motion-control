@@ -1,0 +1,10 @@
+{
+"generated_by": "bench/m1_acceptance",
+"samples": 10000,
+"forward_kinematics": {"samples": 10000, "frames_per_sample": 8, "max_position_error_m": 1.45446e-15, "max_rotation_error_rad": 1.37775e-15, "position_tolerance_m": 1e-06, "rotation_tolerance_rad": 1e-06, "pass": true},
+"jacobian": {"samples": 10000, "fd_step": 1e-06, "max_error_vs_central_fd": 2.88647e-10, "max_error_vs_mujoco_jacsite": 2.66454e-15, "tolerance": 1e-06, "pass": true},
+"analytic_ik": {"samples": 10000, "rejected_singular_draws": 33, "non_singular_thresholds": {"wrist_abs_sin_q5": 0.001, "elbow_abs_sin": 0.001, "shoulder_m": 0.001}, "total_solutions": 70966, "min_solutions": 2, "max_solutions": 8, "solutions_outside_joint_limits": 0, "max_position_error_m": 1.26707e-15, "max_rotation_error_rad": 3.89051e-14, "original_found": 10000, "original_found_rate": 1, "max_original_config_error_rad": 4.80505e-12, "branch_mismatches": 0, "samples_with_duplicate_branch": 0, "pose_tolerance": 1e-06, "config_tolerance_rad": 1e-06, "required_found_rate": 0.999, "pass": true},
+"numeric_ik": {"samples": 10000, "converged": 9964, "convergence_rate": 0.9964, "max_iterations": 100, "mean_iterations_converged": 14.2729, "p50_iterations": 10, "p95_iterations": 37, "worst_iterations_converged": 99, "max_converged_position_error_m": 9.97376e-07, "max_converged_orientation_error_rad": 9.9903e-07, "required_rate": 0.99, "pass": true},
+"numeric_ik_single_start_info_only": {"samples": 10000, "converged": 8998, "convergence_rate": 0.8998, "max_iterations": 100, "mean_iterations_converged": 12.1873, "p50_iterations": 10, "p95_iterations": 28, "worst_iterations_converged": 99, "max_converged_position_error_m": 9.97376e-07, "max_converged_orientation_error_rad": 9.9903e-07, "required_rate": 0.99, "pass": false},
+"numeric_ik_options": {"max_iterations": 100, "damping_scale": 0.1, "damping_min": 1e-12, "max_step": 1, "stagnation_window": 5, "stagnation_ratio": 0.5}
+}

@@ -1,0 +1,7 @@
+M1 acceptance (bench/m1_acceptance, 10000 samples each)
+PASS  FK vs MuJoCo: max position error 1.454e-15 m, max rotation error 1.378e-15 rad over 10000 configs x 8 frames (tol 1e-6) [0.0 s]
+PASS  Jacobian: max |J - J_fd| 2.886e-10 (central differences, h = 1e-06), max |J - mj_jacSite| 2.665e-15 over 10000 configs (tol 1e-6) [0.1 s]
+PASS  Analytic IK: 10000 non-singular configs (33 near-singular draws rejected; thresholds |sin q5| >= 0.001, |sin elbow| >= 0.001, |x1(W)| >= 0.001 m); 70966 solutions (2..8 per pose); max round-trip error 1.267e-15 m / 3.891e-14 rad (tol 1e-6); original recovered 10000/10000 = 1.0000 (need >= 0.999; worst match 4.805e-12 rad); branch mismatches 0, duplicate branches 0 [0.1 s]
+PASS  Numeric IK (default options, random seeds): converged 9964/10000 = 0.9964 within 100 iterations (need >= 0.99); iterations mean 14.3, p50 10, p95 37, max 99; max converged error 9.97e-07 m / 9.99e-07 rad [0.1 s]
+info  Numeric IK single start (restarts off): converged 8998/10000 = 0.8998; iterations mean 12.2, p95 28
+Overall: PASS
