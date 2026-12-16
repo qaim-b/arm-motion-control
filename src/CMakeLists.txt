@@ -38,3 +38,13 @@ add_library(amc_dynamics STATIC
 add_library(amc::dynamics ALIAS amc_dynamics)
 target_link_libraries(amc_dynamics PUBLIC amc_model amc_kinematics)
 amc_target_warnings(amc_dynamics)
+
+add_library(amc_trajectory STATIC
+  trajectory/spline_path.cpp
+  trajectory/lp2d.cpp
+  trajectory/toppra.cpp
+  trajectory/trajectory.cpp
+  trajectory/trapezoidal.cpp)
+add_library(amc::trajectory ALIAS amc_trajectory)
+target_link_libraries(amc_trajectory PUBLIC amc_dynamics)
+amc_target_warnings(amc_trajectory)

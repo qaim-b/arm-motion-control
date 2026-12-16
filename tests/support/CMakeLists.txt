@@ -8,8 +8,8 @@ target_compile_definitions(amc_test_support PRIVATE
 amc_target_warnings(amc_test_support)
 
 # M4/M5: MuJoCo dynamics reference and the dynamics/trajectory acceptance checks.
-add_library(amc_dynamics_test_support STATIC dynamics_checks.cpp)
+add_library(amc_dynamics_test_support STATIC dynamics_checks.cpp trajectory_checks.cpp)
 target_include_directories(amc_dynamics_test_support PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(amc_dynamics_test_support PUBLIC amc_test_support amc_dynamics
+target_link_libraries(amc_dynamics_test_support PUBLIC amc_test_support amc_trajectory amc_sim
   MuJoCo::mujoco)
 amc_target_warnings(amc_dynamics_test_support)

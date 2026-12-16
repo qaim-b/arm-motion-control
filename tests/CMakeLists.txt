@@ -26,3 +26,9 @@ amc_add_test(test_kinematics
 # M4/M5
 amc_add_test(test_dynamics dynamics/test_spatial.cpp dynamics/test_dynamics_model.cpp)
 target_link_libraries(test_dynamics PRIVATE amc_dynamics_test_support)
+amc_add_test(test_trajectory
+  trajectory/test_spline_path.cpp
+  trajectory/test_lp2d.cpp
+  trajectory/test_toppra.cpp
+  trajectory/test_sampling.cpp)
+target_link_libraries(test_trajectory PRIVATE amc_dynamics_test_support)
