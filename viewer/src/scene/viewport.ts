@@ -32,12 +32,13 @@ export interface LayerAvailability {
   collision: boolean;
 }
 
-// Directions from the scene centre to the camera (z up). The overview looks over the item
-// stack from above and to its side, so the arm stays in view during the whole cycle.
+// Directions from the scene centre to the camera (z up). The overview looks over the counter
+// from above and in front, into the open shelf unit, so the arm stays in view during the whole
+// cycle. The side view looks along the counter from its far end, into the shelves.
 const PRESET_DIRS: Record<ViewPreset, THREE.Vector3> = {
   'three-quarter': new THREE.Vector3(0.45, -0.85, 0.7),
   front: new THREE.Vector3(0, -1, 0.22),
-  side: new THREE.Vector3(-1, -0.02, 0.26),
+  side: new THREE.Vector3(1, -0.3, 0.32),
   top: new THREE.Vector3(0.0001, -0.0001, 1),
 };
 const PRESET_MARGIN: Record<ViewPreset, number> = { 'three-quarter': 0.92, front: 0.98, side: 0.98, top: 0.95 };
