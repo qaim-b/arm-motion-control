@@ -1,0 +1,2 @@
+# LeakSanitizer suppressions. Only third-party allocations belong here; never suppress our code.
+# (Empty until a third-party leak is actually observed; each entry must say why.)
