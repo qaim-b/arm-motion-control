@@ -139,6 +139,15 @@ CellGeometry readCellGeometry(const mjModel& m) {
   cell.pallet_half_x = m.geom_size[3 * deck];
   cell.pallet_half_y = m.geom_size[3 * deck + 1];
 
+  const int belt = requireId(m, mjOBJ_GEOM, "table_belt");
+  if (m.geom_type[belt] != mjGEOM_BOX) fail("'table_belt' must be a box geom");
+  const Pose world_T_belt = staticBodyPose(m, m.geom_bodyid[belt]) *
+                            poseFromPosQuat(m.geom_pos + 3 * belt, m.geom_quat + 4 * belt);
+  cell.place_top = world_T_belt;
+  cell.place_top.translation() = world_T_belt * Vector3(0, 0, m.geom_size[3 * belt + 2]);
+  cell.place_half_x = m.geom_size[3 * belt];
+  cell.place_half_y = m.geom_size[3 * belt + 1];
+
   const RobotModel robot = RobotModel::fromMujoco(m);
   FkResult fk;
   forwardKinematics(robot, JointVector::Zero(), fk);

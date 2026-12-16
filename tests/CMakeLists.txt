@@ -3,7 +3,7 @@ include(GoogleTest)
 # amc_add_test(<name> <sources...>): one GoogleTest executable, each TEST registered with ctest.
 function(amc_add_test name)
   add_executable(${name} ${ARGN})
-  target_link_libraries(${name} PRIVATE amc_test_support amc_kinematics amc_sim
+  target_link_libraries(${name} PRIVATE amc_test_support amc_kinematics amc_sim amc_collision
     GTest::gtest GTest::gtest_main)
   target_compile_definitions(${name} PRIVATE
     AMC_MODELS_DIR="${AMC_MODELS_DIR}"
@@ -22,3 +22,8 @@ amc_add_test(test_kinematics
   kinematics/test_ur_analytic_ik.cpp
   kinematics/test_numeric_ik.cpp
   kinematics/test_cell_reach.cpp)
+amc_add_test(test_collision
+  collision/test_distance.cpp
+  collision/test_robot_geometry.cpp
+  collision/test_collision_checker.cpp
+  collision/test_path_check.cpp)

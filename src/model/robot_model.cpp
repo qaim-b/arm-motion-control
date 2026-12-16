@@ -232,4 +232,18 @@ bool RobotModel::withinLimits(const JointVector& q, double tolerance) const noex
   return true;
 }
 
+void RobotModel::setPositionLimits(const JointVector& lower, const JointVector& upper) {
+  for (int i = 0; i < kNumJoints; ++i) {
+    const Link& l = link(i);
+    if (!(lower[i] <= upper[i]) || lower[i] < l.lower || upper[i] > l.upper) {
+      throw std::invalid_argument("RobotModel::setPositionLimits: joint " + std::to_string(i) +
+                                  " range is empty or outside the current limits");
+    }
+  }
+  for (int i = 0; i < kNumJoints; ++i) {
+    links_[static_cast<std::size_t>(i)].lower = lower[i];
+    links_[static_cast<std::size_t>(i)].upper = upper[i];
+  }
+}
+
 }  // namespace amc

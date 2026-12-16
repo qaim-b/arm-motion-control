@@ -94,6 +94,9 @@ class RobotModel {
   [[nodiscard]] JointVector torqueLimits() const noexcept;
   /// True if every joint is within [lower - tolerance, upper + tolerance].
   [[nodiscard]] bool withinLimits(const JointVector& q, double tolerance = 0.0) const noexcept;
+  /// Narrow the position limits, e.g. to a cell's operating range. Every new interval must be
+  /// non-empty and inside the current one; throws std::invalid_argument otherwise.
+  void setPositionLimits(const JointVector& lower, const JointVector& upper);
 
   /// Gravity vector in the world frame (m/s^2), from mjModel::opt.gravity.
   [[nodiscard]] const Vector3& gravity() const noexcept { return gravity_; }

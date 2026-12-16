@@ -77,6 +77,10 @@ struct CellGeometry {
   double pallet_half_x = 0;            ///< half extents of the pallet top (m)
   double pallet_half_y = 0;
   Vector3 shoulder_center = Vector3::Zero();  ///< joint-1 axis at the height of joint 2 (world)
+  /// Centre of the place table's top face (the conveyor belt, geom "table_belt"), z up (M3).
+  Pose place_top = Pose::Identity();
+  double place_half_x = 0;  ///< half extents of the belt top (m)
+  double place_half_y = 0;
 };
 
 struct Scenario {
