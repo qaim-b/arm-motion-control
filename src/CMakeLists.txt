@@ -48,3 +48,19 @@ add_library(amc_trajectory STATIC
 add_library(amc::trajectory ALIAS amc_trajectory)
 target_link_libraries(amc_trajectory PUBLIC amc_dynamics)
 amc_target_warnings(amc_trajectory)
+
+# M6: joint controllers and velocity estimation (no MuJoCo), and the closed-loop plant
+# (MuJoCo side: friction, noise, delay, saturation) with the tracking runner.
+add_library(amc_control STATIC
+  control/joint_controllers.cpp
+  control/velocity_estimator.cpp)
+add_library(amc::control ALIAS amc_control)
+target_link_libraries(amc_control PUBLIC amc_dynamics amc_trajectory)
+amc_target_warnings(amc_control)
+
+add_library(amc_plant STATIC
+  sim/plant.cpp
+  sim/closed_loop.cpp)
+add_library(amc::plant ALIAS amc_plant)
+target_link_libraries(amc_plant PUBLIC amc_sim amc_control PRIVATE amc_kinematics)
+amc_target_warnings(amc_plant)

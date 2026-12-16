@@ -47,6 +47,9 @@ class Simulation {
   ~Simulation();
 
   [[nodiscard]] const mjModel& model() const noexcept { return *model_; }
+  /// For plant variations set before stepping (joint friction, damping, contact flags; see
+  /// sim/plant.hpp). robot() is not updated: it keeps the values the file was loaded with.
+  [[nodiscard]] mjModel& mutableModel() noexcept { return *model_; }
   [[nodiscard]] mjData& data() noexcept { return *data_; }
   [[nodiscard]] const mjData& data() const noexcept { return *data_; }
   [[nodiscard]] const RobotModel& robot() const noexcept { return robot_; }
