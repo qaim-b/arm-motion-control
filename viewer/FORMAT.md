@@ -27,16 +27,17 @@ Commands:
 
 ```bash
 # in the dev container, from the repository root (scripts/dev.sh '<cmd>' runs it there)
-cmake --preset release
+cmake --preset release -DAMC_BUILD_APPS=ON
 cmake --build --preset release --target pick_place_run
 /ws/build/arm-motion-control/release/apps/pick_place_run --seed 0 --out /ws/build/arm-motion-control/run
+# (bench/run_m7_kitchen.sh runs the same command and saves its output in docs/results/kitchen/)
 R=/ws/build/arm-motion-control/run
 python3 scripts/export_viewer.py --model $R/cell_seed0.mjb --log $R/run_seed0.csv \
-    --scenario $R/scenario_seed0.json --signals $R/m0_pd_seed0.csv --extras $R/extras_seed0.json \
+    --scenario $R/scenario_seed0.json --signals $R/computed_torque_seed0.csv --extras $R/extras_seed0.json \
     --frame-rate 25 --channel-rate 40 \
-    --id seed0 --title "Groceries onto the shelves, seed 0" \
+    --id seed0 --title "Groceries onto the shelves, seed 0 (TOPP-RA, computed torque)" \
     --producer "apps/pick_place_run --seed 0" \
-    --description "Kitchen scene, seed 0: eight grocery items go from the counter onto the two shelf levels, planned by the M3 sequencer (RRT-Connect transits, straight descents and lifts, suction grasp). The tree layer shows the planner's search for the rice bag's transfer into the low shelf, under the middle board. Timing is a stand-in until M5 (a quintic along the planned waypoints, joints at most 1.6 rad/s) and control is the M0 joint PD without gravity compensation until M6, so the arm sags by up to 2 cm." \
+    --description "Kitchen scene, seed 0: eight grocery items go from the counter onto the two shelf levels, planned by the M3 sequencer (RRT-Connect transits, straight descents and lifts, suction grasp). The tree layer shows the planner's search for the rice bag's transfer into the low shelf, under the middle board. Each planned segment is timed by TOPP-RA (M5): time-optimal along a spline through its waypoints, within the UR5e joint speed limit (180 deg/s), acceleration limits of 15 rad/s² (shoulder, elbow) and 25 rad/s² (wrists) chosen for this project, and 90% of the motor torque limits, with the held item as payload. Computed-torque control (M6) tracks it at 1 kHz on a simulated arm with joint friction, encoder noise and a 1 ms command delay that the controller does not model: the tool stays within 1.88 mm of the reference (0.88 mm RMS), and no held item touches anything during the transfers from the counter to the shelves." \
     --out viewer/public/data --manifest viewer/public/data/manifest.json
 
 # on the host, in viewer/
@@ -69,8 +70,9 @@ The viewer fetches `manifest.json`, then only the chosen scenario (lazy loading)
 
 ```json
 { "format": "amc-viewer-manifest", "version": 1,
-  "scenarios": [ { "id": "seed0", "title": "Groceries onto the shelves, seed 0", "description": "...",
-                   "bundle": "seed0/bundle.json", "duration": 146.646, "gzipBytes": 2867856 } ] }
+  "scenarios": [ { "id": "seed0", "title": "Groceries onto the shelves, seed 0 (TOPP-RA, computed torque)",
+                   "description": "...",
+                   "bundle": "seed0/bundle.json", "duration": 41.528, "gzipBytes": 1810142 } ] }
 ```
 
 `bundle` is relative to the manifest. The exporter adds or replaces an entry with `--manifest`.
@@ -197,7 +199,8 @@ A channel is a joint-space time series with one column per robot joint:
 `q` comes from the log and `qd` from its central difference. `tau` and everything else come only
 from a producer's signals file (2.2). Limits: `q` from `jnt_range`, `tau` from the actuators
 (`forcerange`, else `ctrlrange x gear`), anything else only from the producer's `limits`. The
-model has no velocity limits, so `qd` has no limit lines until a producer supplies them (M5).
+model has no velocity limits, so `qd` has limit lines only if a producer supplies them
+(`pick_place_run` supplies the UR5e joint speed limit).
 
 Channels are written at about 200 Hz (every k-th log row, no averaging). The viewer draws the
 minimum and maximum of every pixel column, so no peak inside the bundle's samples is lost at any

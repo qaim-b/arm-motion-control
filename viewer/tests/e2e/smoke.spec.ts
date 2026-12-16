@@ -34,7 +34,9 @@ test('recorded run: loads, plays, scrubs, toggles a layer, no console errors', a
   await page.emulateMedia({ reducedMotion: 'reduce' }); // starts paused: deterministic
   await page.goto('./');
   await ready(page);
-  await expect(page.locator('.run-title')).toHaveText('Groceries onto the shelves, seed 0');
+  await expect(page.locator('.run-title')).toHaveText(
+    'Groceries onto the shelves, seed 0 (TOPP-RA, computed torque)',
+  );
   await expect(page.locator('table.strips tbody tr')).toHaveCount(6);
   const start = await viewer(page);
   expect(start.playing).toBe(false);

@@ -4,11 +4,11 @@
  "scenarios": [
   {
    "id": "seed0",
-   "title": "Groceries onto the shelves, seed 0",
-   "description": "Kitchen scene, seed 0: eight grocery items go from the counter onto the two shelf levels, planned by the M3 sequencer (RRT-Connect transits, straight descents and lifts, suction grasp). The tree layer shows the planner's search for the rice bag's transfer into the low shelf, under the middle board. Timing is a stand-in until M5 (a quintic along the planned waypoints, joints at most 1.6 rad/s) and control is the M0 joint PD without gravity compensation until M6, so the arm sags by up to 2 cm.",
+   "title": "Groceries onto the shelves, seed 0 (TOPP-RA, computed torque)",
+   "description": "Kitchen scene, seed 0: eight grocery items go from the counter onto the two shelf levels, planned by the M3 sequencer (RRT-Connect transits, straight descents and lifts, suction grasp). The tree layer shows the planner's search for the rice bag's transfer into the low shelf, under the middle board. Each planned segment is timed by TOPP-RA (M5): time-optimal along a spline through its waypoints, within the UR5e joint speed limit (180 deg/s), acceleration limits of 15 rad/s² (shoulder, elbow) and 25 rad/s² (wrists) chosen for this project, and 90% of the motor torque limits, with the held item as payload. Computed-torque control (M6) tracks it at 1 kHz on a simulated arm with joint friction, encoder noise and a 1 ms command delay that the controller does not model: the tool stays within 1.88 mm of the reference (0.88 mm RMS), and no held item touches anything during the transfers from the counter to the shelves.",
    "bundle": "seed0/bundle.json",
-   "duration": 146.646,
-   "gzipBytes": 2867856
+   "duration": 41.528,
+   "gzipBytes": 1810142
   }
  ]
 }

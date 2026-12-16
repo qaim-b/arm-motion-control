@@ -109,7 +109,7 @@ describe('the exported seed 0 bundle (real run)', () => {
     expect(tris).toBe(121783);
     expect(run.channels.map((c) => c.meta.id)).toEqual(['q', 'qd', 'tau', 'e']);
     // Torque and tracking error come from the producer's signals file, and say so.
-    expect(run.channels.find((c) => c.meta.id === 'tau')?.meta.source).toContain('m0_pd_seed0.csv');
+    expect(run.channels.find((c) => c.meta.id === 'tau')?.meta.source).toContain('computed_torque_seed0.csv');
     expect(run.json.events.filter((e) => e.kind === 'grasp')).toHaveLength(8);
     expect(run.json.events.filter((e) => e.kind === 'release')).toHaveLength(8);
     expect(Object.keys(run.json.overlays).sort()).toEqual(['path', 'tree']);

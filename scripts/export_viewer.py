@@ -22,7 +22,7 @@ Run inside the dev container, e.g. (the deployed seed-0 bundle; exact command in
       --out /ws/build/arm-motion-control/run
   R=/ws/build/arm-motion-control/run
   python3 scripts/export_viewer.py --model $R/cell_seed0.mjb --log $R/run_seed0.csv \\
-      --scenario $R/scenario_seed0.json --signals $R/m0_pd_seed0.csv \\
+      --scenario $R/scenario_seed0.json --signals $R/computed_torque_seed0.csv \\
       --extras $R/extras_seed0.json --frame-rate 25 --channel-rate 40 \\
       --id seed0 --out viewer/public/data --manifest viewer/public/data/manifest.json
 """
