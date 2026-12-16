@@ -1,0 +1,21 @@
+{
+"generated_by": "bench/m3_queries",
+"scene": "seed-0 cell, 26 obstacles (12 boxes)",
+"queries": 1000,
+"query_seed": 3,
+"margin_m": 0.01,
+"time_limit_s": 1,
+"solved": 1000,
+"success_rate": 1,
+"required_success_rate": 0.98,
+"status_counts": {"success": 1000, "invalid start": 0, "no valid goal": 0, "timeout": 0, "iteration limit": 0},
+"solved_by_direct_edge": 289,
+"planning_time_ms_all_queries": {"median": 1.91044, "p95": 28.1451, "max": 63.5923},
+"planning_time_ms_solved": {"median": 1.91044, "p95": 28.1451, "max": 63.5923},
+"iterations_solved": {"median": 24, "p95": 390},
+"shortcut_time_ms": {"median": 18.6732, "p95": 52.0475},
+"shortcut_length_ratio": {"median": 0.721613, "p95": 1},
+"dense_check": {"resolution_m": 0.001, "paths_checked": 2000, "samples": 19710139, "queries_with_a_colliding_path": 0, "min_clearance_m": 0.00989036},
+"retry_info": {"retry_limit_s": 0, "failed_queries_solved_on_retry": 0},
+"wall_time_s": 212.02
+}

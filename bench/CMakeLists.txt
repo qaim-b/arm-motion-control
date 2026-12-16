@@ -5,7 +5,8 @@ find_package(benchmark REQUIRED)
 
 function(amc_add_bench_tool name)
   add_executable(${name} ${ARGN})
-  target_link_libraries(${name} PRIVATE amc_test_support amc_kinematics amc_sim amc_collision)
+  target_link_libraries(${name} PRIVATE amc_test_support amc_kinematics amc_sim amc_collision
+    amc_planning)
   amc_target_warnings(${name})
 endfunction()
 
@@ -17,3 +18,5 @@ target_link_libraries(bench_kinematics PRIVATE benchmark::benchmark)
 amc_add_bench_tool(m2_acceptance m2_acceptance.cpp)
 amc_add_bench_tool(bench_collision bench_collision.cpp)
 target_link_libraries(bench_collision PRIVATE benchmark::benchmark)
+amc_add_bench_tool(m3_queries m3_queries.cpp)
+amc_add_bench_tool(m3_sequence m3_sequence.cpp)

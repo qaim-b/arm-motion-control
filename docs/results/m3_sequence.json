@@ -1,0 +1,19 @@
+{
+"generated_by": "bench/m3_sequence",
+"seeds": 20,
+"first_seed": 0,
+"boxes_per_scenario": 12,
+"planned": 20,
+"passed_recheck": 20,
+"planning_time_s": {"median": 1.26934, "max": 4.00029},
+"slowest_single_transit_s": 0.794693,
+"dense_check": {"resolution_m": 0.001, "samples": 4114801, "colliding_segments": 0, "min_clearance_m": 0.00911388},
+"cartesian_branch_changes": 0,
+"structure_errors": 0,
+"deferred_boxes": 4,
+"short_lifts": 46,
+"short_approaches": 11,
+"transits": 480,
+"transits_solved_by_direct_edge": 296,
+"wall_time_s": 152.071
+}

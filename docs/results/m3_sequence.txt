@@ -1,0 +1,7 @@
+M3 acceptance, full pick-place sequence (bench/m3_sequence)
+PASS  Full 12-box sequence on 20 seeds (0..19): 20 planned, 20 pass the re-check; planning time median 1.27 s, max 4.00 s per sequence
+PASS  Dense 1 mm check (margin 0, each segment in its own scene): 0 colliding segments; 4114801 samples; min clearance 0.0091 m (allowed contacts excluded)
+PASS  Cartesian segments on one IK branch: 0 branch changes; segment structure errors: 0
+info  480 transits (296 by the direct edge), slowest 0.79 s; 4 box picks deferred because the box could not be planned yet; 46 of 240 lifts used the short (min_lift) fallback; 11 picks used the 5 cm pre-grasp fallback
+info  Wall time 152.1 s (single thread, includes re-check)
+Overall: PASS

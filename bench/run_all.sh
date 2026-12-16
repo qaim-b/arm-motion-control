@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the release preset and regenerate every result file in docs/results/ (M1, M2).
+# Build the release preset and regenerate every result file in docs/results/ (M1, M2, M3).
+# The M3 runs take several minutes (1,000 planning queries, 20 full sequences).
 # Run inside the dev container from the repo root:
 #   scripts/dev.sh "bench/run_all.sh"
 set -euo pipefail
@@ -10,7 +11,7 @@ mkdir -p "$out"
 
 cmake --preset release -DAMC_BUILD_BENCHMARKS=ON
 cmake --build --preset release --target m1_acceptance numeric_ik_sweep bench_kinematics \
-  m2_acceptance bench_collision
+  m2_acceptance bench_collision m3_queries m3_sequence
 
 echo "== acceptance (writes $out/m1_acceptance.{json,txt}, m1_numeric_ik_iterations.csv)"
 status=0
@@ -39,5 +40,11 @@ echo "== M2 timing benchmarks -> $out/m2_benchmarks.{txt,json}"
     --benchmark_report_aggregates_only=true --benchmark_min_time=0.5s \
     --benchmark_out="$out/m2_benchmarks.json" --benchmark_out_format=json
 } 2>&1 | tee "$out/m2_benchmarks.txt"
+
+echo "== M3 random queries (writes $out/m3_queries.{json,txt,csv})"
+"$build/bench/m3_queries" "$out" 1000 1.0 || status=$?
+
+echo "== M3 full sequence on 20 seeds (writes $out/m3_sequence.{json,txt,csv})"
+"$build/bench/m3_sequence" "$out" 20 0 || status=$?
 
 exit "$status"

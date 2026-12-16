@@ -1,0 +1,6 @@
+M3 acceptance, random queries (bench/m3_queries)
+PASS  RRT-Connect, 1000 seeded queries in the 12-box cell (start/goal uniform in the joint limits, clearance > 1 cm): 1000 solved within 1.0 s = 1.0000 (need >= 0.98); planning time median 1.91 ms, p95 28.15 ms, max 63.6 ms (all queries); 289 solved by the direct edge
+PASS  Dense 1 mm check (margin 0) of every returned path, raw and shortcut: 0 of 2000 paths collide; 19710139 samples, min clearance 0.0099 m
+info  Shortcutting (150 attempts): time median 18.7 ms, p95 52.0 ms; length after/before median 0.722
+info  Wall time 212.0 s (single thread)
+Overall: PASS
