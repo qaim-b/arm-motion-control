@@ -1,0 +1,236 @@
+{
+ "generated_by": "scripts/fit_link_capsules.py",
+ "model": "models/cell.xml",
+ "units": "metres; a, b = segment end points in the MuJoCo body frame of `frame`",
+ "pad": 0.0001,
+ "capsules": [
+  {
+   "name": "base",
+   "body": "base",
+   "link": -1,
+   "frame": "base",
+   "a": [
+    -0.0,
+    -1.3e-05,
+    0.027054
+   ],
+   "b": [
+    -0.0,
+    -1.3e-05,
+    0.043697
+   ],
+   "radius": 0.080312,
+   "axis": "z",
+   "triangles": 4838
+  },
+  {
+   "name": "shoulder",
+   "body": "shoulder",
+   "link": 0,
+   "frame": "shoulder_link",
+   "a": [
+    0.0,
+    -1e-06,
+    -0.002772
+   ],
+   "b": [
+    0.0,
+    0.0155,
+    -0.002772
+   ],
+   "radius": 0.084365,
+   "axis": "y",
+   "triangles": 23290
+  },
+  {
+   "name": "upper_arm_0",
+   "body": "upper_arm",
+   "link": 1,
+   "frame": "upper_arm_link",
+   "a": [
+    0.0,
+    -0.00247,
+    -0.000503
+   ],
+   "b": [
+    0.0,
+    -0.00247,
+    0.016895
+   ],
+   "radius": 0.084367,
+   "axis": "z",
+   "triangles": 19046
+  },
+  {
+   "name": "upper_arm_1",
+   "body": "upper_arm",
+   "link": 1,
+   "frame": "upper_arm_link",
+   "a": [
+    2e-06,
+    -0.000202,
+    0.08152
+   ],
+   "b": [
+    2e-06,
+    -0.000202,
+    0.355212
+   ],
+   "radius": 0.05881,
+   "axis": "z",
+   "triangles": 2028
+  },
+  {
+   "name": "upper_arm_2",
+   "body": "upper_arm",
+   "link": 1,
+   "frame": "upper_arm_link",
+   "a": [
+    -0.0,
+    -0.05546,
+    0.410461
+   ],
+   "b": [
+    -0.0,
+    0.018134,
+    0.410461
+   ],
+   "radius": 0.075381,
+   "axis": "y",
+   "triangles": 19046
+  },
+  {
+   "name": "forearm_0",
+   "body": "forearm",
+   "link": 2,
+   "frame": "forearm_link",
+   "a": [
+    4e-05,
+    0.018903,
+    0.001806
+   ],
+   "b": [
+    4e-05,
+    0.018903,
+    0.046351
+   ],
+   "radius": 0.069361,
+   "axis": "z",
+   "triangles": 1062
+  },
+  {
+   "name": "forearm_1",
+   "body": "forearm",
+   "link": 2,
+   "frame": "forearm_link",
+   "a": [
+    -0.0,
+    -0.000401,
+    0.067637
+   ],
+   "b": [
+    -0.0,
+    -0.000401,
+    0.315175
+   ],
+   "radius": 0.048248,
+   "axis": "z",
+   "triangles": 2282
+  },
+  {
+   "name": "forearm_2",
+   "body": "forearm",
+   "link": 2,
+   "frame": "forearm_link",
+   "a": [
+    3e-06,
+    -0.028667,
+    0.380015
+   ],
+   "b": [
+    3e-06,
+    0.039317,
+    0.380015
+   ],
+   "radius": 0.051166,
+   "axis": "y",
+   "triangles": 11712
+  },
+  {
+   "name": "wrist_1",
+   "body": "wrist_1",
+   "link": 3,
+   "frame": "wrist_1_link",
+   "a": [
+    -4.1e-05,
+    0.104465,
+    0.001222
+   ],
+   "b": [
+    -4.1e-05,
+    0.126282,
+    0.001222
+   ],
+   "radius": 0.064305,
+   "axis": "y",
+   "triangles": 17288
+  },
+  {
+   "name": "wrist_2",
+   "body": "wrist_2",
+   "link": 4,
+   "frame": "wrist_2_link",
+   "a": [
+    4.1e-05,
+    -0.028988,
+    0.087951
+   ],
+   "b": [
+    4.1e-05,
+    0.03903,
+    0.087951
+   ],
+   "radius": 0.050933,
+   "axis": "y",
+   "triangles": 20280
+  },
+  {
+   "name": "wrist_3",
+   "body": "wrist_3",
+   "link": 5,
+   "frame": "wrist_3_link",
+   "a": [
+    -3e-06,
+    0.071524,
+    -0.000545
+   ],
+   "b": [
+    -3e-06,
+    0.071524,
+    0.002047
+   ],
+   "radius": 0.042006,
+   "axis": "z",
+   "triangles": 911
+  },
+  {
+   "name": "tool",
+   "body": "tool",
+   "link": 5,
+   "frame": "wrist_3_link",
+   "a": [
+    -0.0,
+    0.10347,
+    -0.0
+   ],
+   "b": [
+    -0.0,
+    0.204636,
+    -0.0
+   ],
+   "radius": 0.0303,
+   "axis": "y",
+   "triangles": 5760
+  }
+ ]
+}
