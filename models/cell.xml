@@ -1,0 +1,93 @@
+<!--
+  Depalletising cell for arm-motion-control.
+
+  Frame convention: the world origin is the robot mounting point on top of the pedestal, z up.
+  The floor is at z = -0.67. The UR5e base body keeps Menagerie's orientation (rotated pi about z),
+  so at q = 0 the arm stretches along world -x.
+
+  Static contents (this file): UR5e with torque motors and suction tool (ur5e_torque.xml), pedestal,
+  pallet (+x side), conveyor/place table (-x side), and one obstacle: an overhead gantry bar
+  between the robot and the conveyor.
+
+  Boxes are NOT in this file. amc::sim::Simulation::create() adds them from a seeded
+  ScenarioConfig with MuJoCo's mjSpec API (free-floating boxes stacked on the pallet, plus one
+  inactive weld equality per box for the suction grasp). The generator reads the pallet geometry
+  from the "pallet" body / "pallet_deck" geom below, so the two cannot drift apart.
+-->
+<mujoco model="amc_cell">
+  <include file="ur5e_torque.xml"/>
+
+  <option timestep="0.001" integrator="implicitfast"/>
+
+  <statistic center="0.0 0 -0.2" extent="1.6"/>
+
+  <visual>
+    <headlight diffuse="0.55 0.55 0.55" ambient="0.25 0.25 0.25" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="150" elevation="-25" offwidth="1920" offheight="1080"/>
+    <quality shadowsize="4096"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.35 0.5 0.65" rgb2="0.05 0.05 0.08"
+      width="512" height="3072"/>
+    <texture type="2d" name="floor_tex" builtin="checker" mark="edge" rgb1="0.24 0.26 0.28"
+      rgb2="0.2 0.22 0.24" markrgb="0.55 0.55 0.55" width="300" height="300"/>
+    <material name="floor_mat" texture="floor_tex" texuniform="true" texrepeat="4 4"
+      reflectance="0.1"/>
+    <material name="pedestal_mat" rgba="0.25 0.27 0.3 1"/>
+    <material name="pallet_mat" rgba="0.72 0.56 0.36 1"/>
+    <material name="table_mat" rgba="0.35 0.38 0.42 1"/>
+    <material name="belt_mat" rgba="0.12 0.12 0.13 1"/>
+    <material name="obstacle_mat" rgba="0.9 0.6 0.1 1"/>
+  </asset>
+
+  <worldbody>
+    <light name="key" pos="1.0 -1.0 2.5" dir="-0.4 0.4 -1" directional="true" castshadow="true"
+      diffuse="0.6 0.6 0.6"/>
+    <light name="fill" pos="-1.5 1.5 2.0" dir="0.5 -0.5 -1" directional="true" castshadow="false"
+      diffuse="0.25 0.25 0.25"/>
+
+    <geom name="floor" type="plane" pos="0 0 -0.67" size="0 0 0.05" material="floor_mat"/>
+
+    <!-- Pedestal: 0.67 m column; the robot base sits on its top face (z = 0). -->
+    <body name="pedestal">
+      <geom name="pedestal_column" type="cylinder" size="0.09 0.315" pos="0 0 -0.335"
+        material="pedestal_mat"/>
+      <geom name="pedestal_plate" type="cylinder" size="0.1 0.01" pos="0 0 -0.01"
+        material="pedestal_mat"/>
+      <geom name="pedestal_foot" type="cylinder" size="0.1 0.01" pos="0 0 -0.66"
+        material="pedestal_mat"/>
+    </body>
+
+    <!-- Pallet: 0.78 x 0.78 x 0.15 m on the floor, top face at z = -0.52. -->
+    <body name="pallet" pos="0.5 0 -0.595">
+      <geom name="pallet_deck" type="box" size="0.39 0.39 0.075" material="pallet_mat"/>
+    </body>
+
+    <!-- Conveyor / place table: belt top face at z = -0.245. -->
+    <body name="place_table" pos="-0.62 0 -0.28">
+      <geom name="table_top" type="box" size="0.25 0.5 0.025" material="table_mat"/>
+      <geom name="table_belt" type="box" size="0.22 0.5 0.005" pos="0 0 0.03"
+        material="belt_mat"/>
+      <geom name="table_leg_0" type="box" size="0.025 0.025 0.1825" pos="0.2 0.45 -0.2075"
+        material="table_mat"/>
+      <geom name="table_leg_1" type="box" size="0.025 0.025 0.1825" pos="-0.2 0.45 -0.2075"
+        material="table_mat"/>
+      <geom name="table_leg_2" type="box" size="0.025 0.025 0.1825" pos="0.2 -0.45 -0.2075"
+        material="table_mat"/>
+      <geom name="table_leg_3" type="box" size="0.025 0.025 0.1825" pos="-0.2 -0.45 -0.2075"
+        material="table_mat"/>
+    </body>
+
+    <!-- Obstacle: overhead gantry bar between robot and conveyor (bar underside at z = 0.71). -->
+    <body name="obstacle" pos="-0.3 0 0">
+      <geom name="obstacle_bar" type="box" size="0.04 0.84 0.04" pos="0 0 0.75"
+        material="obstacle_mat"/>
+      <geom name="obstacle_post_0" type="box" size="0.04 0.04 0.73" pos="0 0.8 0.06"
+        material="obstacle_mat"/>
+      <geom name="obstacle_post_1" type="box" size="0.04 0.04 0.73" pos="0 -0.8 0.06"
+        material="obstacle_mat"/>
+    </body>
+  </worldbody>
+</mujoco>
