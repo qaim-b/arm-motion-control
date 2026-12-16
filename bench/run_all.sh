@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out=docs/results
-build=/ws/build/amc-dyn/release
+build=/ws/build/arm-motion-control/release
 mkdir -p "$out"
 
 cmake --preset release -DAMC_BUILD_BENCHMARKS=ON
