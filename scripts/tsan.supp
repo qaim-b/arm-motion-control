@@ -1,0 +1,6 @@
+# ThreadSanitizer suppressions (tsan test preset).
+# MuJoCo is a prebuilt library that is not built with TSan. It runs its own thread pool (libc++
+# std::thread/std::mutex) while compiling models, e.g. for mesh processing. TSan cannot see
+# that synchronisation, so it reports races inside libmujoco. Our own code in M0/M1 is
+# single-threaded. Suppress only reports with a libmujoco frame.
+race:libmujoco.so

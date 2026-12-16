@@ -34,7 +34,11 @@
       "name": "tsan",
       "inherits": "base",
       "displayName": "Debug, gcc 13, ThreadSanitizer",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "AMC_SANITIZER": "thread" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "AMC_SANITIZER": "thread",
+        "CMAKE_CROSSCOMPILING_EMULATOR": "setarch;x86_64;-R"
+      }
     },
     {
       "name": "clang-dev",
@@ -73,7 +77,9 @@
       "name": "tsan",
       "inherits": "base",
       "configurePreset": "tsan",
-      "environment": { "TSAN_OPTIONS": "halt_on_error=1:second_deadlock_stack=1" }
+      "environment": {
+        "TSAN_OPTIONS": "halt_on_error=1:second_deadlock_stack=1:suppressions=${sourceDir}/scripts/tsan.supp"
+      }
     },
     { "name": "clang-dev", "inherits": "base", "configurePreset": "clang-dev" }
   ]
