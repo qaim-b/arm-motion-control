@@ -14,10 +14,11 @@
 //             largest tree among transfers to the lowest shelf level that needed the planner.
 //
 // Stand-ins, until the later milestones are merged:
-// - Timing (M5 replaces it with TOPP-RA): every straight joint-space edge of a free transit is one
-//   quintic rest-to-rest move (joint-space speed at most kTransitSpeed), so the reference stays
-//   on the collision-checked edges; a Cartesian segment is one quintic along its waypoint
-//   polyline (kCartesianSpeed). Before a grasp or release the arm holds kSettle seconds, the
+// - Timing (M5 replaces it with TOPP-RA): the reference runs along the planned waypoints (the
+//   collision-checked straight edges) with a quintic time scaling per run of edges, no joint
+//   faster than kJointSpeed. A transit is split into runs at corners sharper than kMaxCorner,
+//   where the reference comes to rest; a Cartesian segment is one run, the tool no faster than
+//   kToolSpeed. Before a grasp or release the arm holds kSettle seconds, the
 //   action happens, and it holds again.
 // - Control (M6 replaces it): the M0 joint PD of apps/demo_view, no gravity compensation, so the
 //   arm sags under gravity and the item's weight. Grasp and release switch the suction weld.
@@ -25,6 +26,7 @@
 // anything but the item it handles, and where each item came to rest against its planned pose.
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -57,11 +59,12 @@ using amc::Pose;
 using amc::Vector3;
 namespace planning = amc::planning;
 
-constexpr double kTransitSpeed = 1.0;    // rad/s, peak joint-space speed of a transit edge
-constexpr double kCartesianSpeed = 0.3;  // rad/s, peak joint-space speed of a Cartesian segment
-constexpr double kMinEdgeTime = 0.5;     // s
-constexpr double kMinCartesianTime = 0.8;
-constexpr double kSettle = 0.25;  // s, hold before and after a grasp or release
+constexpr double kJointSpeed = 1.6;   // rad/s, peak per joint (about half the UR5e's pi rad/s)
+constexpr double kToolSpeed = 0.2;    // m/s, peak tool speed on a Cartesian segment
+constexpr double kMinEdgeTime = 0.4;  // s
+constexpr double kMaxCorner = 5.0 * 3.14159265358979 / 180.0;  // rad, sharper: stop there
+constexpr double kMinCartesianTime = 0.6;
+constexpr double kSettle = 0.2;  // s, hold before and after a grasp or release
 constexpr double kStartHold = 0.5;
 constexpr double kEndHold = 1.0;
 constexpr double kQuinticPeak = 1.875;  // peak of d/ds (10 s^3 - 15 s^4 + 6 s^5)
@@ -119,16 +122,25 @@ struct Action {
 
 class Reference {
  public:
-  void addPolyline(std::vector<JointVector> points, double speed, double min_time, int segment) {
-    Piece p;
-    p.points = std::move(points);
-    p.cum.assign(p.points.size(), 0.0);
-    for (std::size_t k = 1; k < p.points.size(); ++k)
-      p.cum[k] = p.cum[k - 1] + (p.points[k] - p.points[k - 1]).norm();
-    if (p.cum.back() < 1e-12) return;
-    p.duration = std::max(min_time, kQuinticPeak * p.cum.back() / speed);
-    p.segment = segment;
-    push(std::move(p));
+  // A transit: split at every corner sharper than kMaxCorner; each run is one quintic, so the
+  // reference stops at sharp corners and passes nearly straight ones at speed. The slowest
+  // joint sets the time of a run.
+  void addTransit(const std::vector<JointVector>& waypoints, int segment) {
+    std::vector<JointVector> run{waypoints.front()};
+    for (std::size_t k = 1; k < waypoints.size(); ++k) {
+      run.push_back(waypoints[k]);
+      const bool last = k + 1 == waypoints.size();
+      if (last || cornerAngle(waypoints[k - 1], waypoints[k], waypoints[k + 1]) > kMaxCorner) {
+        addPolyline(run, durationOf(run, kMinEdgeTime), segment);
+        run = {waypoints[k]};
+      }
+    }
+  }
+  // A Cartesian segment: the tool speed sets the time, unless a joint would be too fast.
+  void addCartesian(std::vector<JointVector> points, double tool_distance, int segment) {
+    const double duration =
+        std::max(durationOf(points, kMinCartesianTime), kQuinticPeak * tool_distance / kToolSpeed);
+    addPolyline(std::move(points), duration, segment);
   }
   void addHold(const JointVector& q, double duration) {
     Piece p;
@@ -167,6 +179,36 @@ class Reference {
   }
 
  private:
+  static double cornerAngle(const JointVector& a, const JointVector& b, const JointVector& c) {
+    const JointVector u = b - a;
+    const JointVector v = c - b;
+    const double n = u.norm() * v.norm();
+    return n < 1e-15 ? 0.0 : std::acos(std::clamp(u.dot(v) / n, -1.0, 1.0));
+  }
+  // Shortest quintic along the polyline with no joint above kJointSpeed: along the polyline a
+  // joint moves at |direction_j| * total length * h'(s) / T, and h' peaks at kQuinticPeak.
+  static double durationOf(const std::vector<JointVector>& points, double min_time) {
+    double length = 0;
+    double steepest = 0;  // largest |direction_j| over all edges and joints
+    for (std::size_t k = 1; k < points.size(); ++k) {
+      const JointVector d = points[k] - points[k - 1];
+      const double n = d.norm();
+      length += n;
+      if (n > 1e-15) steepest = std::max(steepest, d.cwiseAbs().maxCoeff() / n);
+    }
+    return std::max(min_time, kQuinticPeak * length * steepest / kJointSpeed);
+  }
+  void addPolyline(std::vector<JointVector> points, double duration, int segment) {
+    Piece p;
+    p.points = std::move(points);
+    p.cum.assign(p.points.size(), 0.0);
+    for (std::size_t k = 1; k < p.points.size(); ++k)
+      p.cum[k] = p.cum[k - 1] + (p.points[k] - p.points[k - 1]).norm();
+    if (p.cum.back() < 1e-12) return;
+    p.duration = duration;
+    p.segment = segment;
+    push(std::move(p));
+  }
   void push(Piece p) {
     p.t0 = t_;
     t_ += p.duration;
@@ -232,12 +274,12 @@ int main(int argc, char** argv) {
       const planning::PathSegment& s = plan.segments[i];
       segment_start[i] = ref.end();
       if (s.cartesian) {
-        ref.addPolyline(s.waypoints, kCartesianSpeed, kMinCartesianTime, static_cast<int>(i));
+        const double tool_distance = (amc::toolPose(robot, s.waypoints.back()).translation() -
+                                      amc::toolPose(robot, s.waypoints.front()).translation())
+                                         .norm();
+        ref.addCartesian(s.waypoints, tool_distance, static_cast<int>(i));
       } else {
-        for (std::size_t k = 1; k < s.waypoints.size(); ++k) {
-          ref.addPolyline({s.waypoints[k - 1], s.waypoints[k]}, kTransitSpeed, kMinEdgeTime,
-                          static_cast<int>(i));
-        }
+        ref.addTransit(s.waypoints, static_cast<int>(i));
       }
       if (s.action_at_end != planning::SegmentAction::kNone) {
         ref.addHold(s.waypoints.back(), kSettle);
@@ -247,6 +289,24 @@ int main(int argc, char** argv) {
       segment_end[i] = ref.end();
     }
     ref.addHold(plan.segments.back().waypoints.back(), kEndHold);
+    {
+      std::array<double, 7> time_by_kind{};
+      std::array<int, 7> edges_by_kind{};
+      for (const Piece& p : ref.pieces()) {
+        if (p.segment < 0) continue;
+        const auto kind =
+            static_cast<std::size_t>(plan.segments[static_cast<std::size_t>(p.segment)].kind);
+        time_by_kind[kind] += p.duration;
+        edges_by_kind[kind] += 1;
+      }
+      std::printf("timed %.1f s:", ref.end());
+      for (std::size_t k = 0; k < time_by_kind.size(); ++k) {
+        std::printf(" %s %.1f s (%d runs)",
+                    planning::toString(static_cast<planning::SegmentKind>(k)), time_by_kind[k],
+                    edges_by_kind[k]);
+      }
+      std::printf("\n");
+    }
 
     // Items' handling windows: from the start of their descent to the end of their retreat.
     const int n_items = static_cast<int>(sc.boxes.size());
@@ -533,9 +593,10 @@ int main(int argc, char** argv) {
       << "  \"Plan: M3 pick-place sequencer (planning time " << fixed(plan.planning_time, 2)
       << " s, " << plan.deferrals
       << " deferrals). Every item from the counter onto a shelf spot it fits.\",\n"
-      << "  \"Timing is a stand-in until M5: each straight joint-space edge of a transit is a "
-         "quintic rest-to-rest move (peak joint-space speed 1.0 rad/s); each Cartesian segment "
-         "is one quintic along its waypoints (0.3 rad/s); 0.25 s holds around grasp and "
+      << "  \"Timing is a stand-in until M5: each transit is timed as a "
+         "quintic along the planned waypoints per run of nearly straight edges (stopping at "
+         "corners sharper than 5 degrees), no joint faster than 1.6 rad/s; each Cartesian "
+         "segment is one quintic, the tool no faster than 0.2 m/s; 0.2 s holds around grasp and "
          "release. Not time-optimal.\",\n"
       << "  \"Control is a stand-in until M6: the M0 joint PD (kp 3000 3000 2000 300 300 100, kd "
          "150 150 100 15 15 5) at 1 kHz, no gravity compensation, so the arm sags under gravity "
