@@ -1,0 +1,42 @@
+config: timing quintic, controller m0-pd, plant ideal, TOPP-RA grid 1000, knot stages 16
+planned 8 items in 0.70 s: 49 segments, 0 deferrals
+timed 146.6 s: approach 42.8 s (58 runs) descend 7.5 s (8 runs) lift 12.4 s (8 runs) transfer 53.6 s (83 runs) place 7.5 s (8 runs) retreat 7.5 s (8 runs) return 7.5 s (12 runs)
+motion 138.746 s, holds 7.900 s, total 146.646 s; timing computed in 0.00 s
+simulated 146.65 s in 146646 steps, wall 13.99 s (10.5x real time)
+max joint tracking error 0.0191 rad, max TCP error 0.0218 m
+RMS joint tracking error 5.924e-03 rad, RMS TCP error 0.01119 m, max TCP error at t = 142.873 s
+max |applied torque|/limit 0.431, max |commanded torque|/limit 0.431, saturated steps 0
+reference peaks / full limits: |qd| [0.5093, 0.5093, 0.5077, 0.4294, 0.4288, 0.5093], |qdd| [0.7404, 0.798, 0.532, 0.4153, 0.3475, 0.4897], |tau = RNEA(ref)| [0.171, 0.3942, 0.1812, 0.1249, 0.1052, 0.04457]
+steps with the arm touching anything but the handled item: 0
+steps with the held item touching anything during transfers: 22
+  rice_bag_03 - counter
+steps with the held item touching anything during lifts: 2030, places: 2042
+  lift: coffee_bag_06 - counter
+  lift: cracker_box_04 - counter
+  lift: cracker_box_05 - counter
+  lift: cracker_box_07 - counter
+  lift: milk_carton_00 - counter
+  lift: milk_carton_02 - counter
+  lift: porridge_oats_01 - counter
+  lift: rice_bag_03 - counter
+  place: coffee_bag_06 - shelf_unit
+  place: cracker_box_04 - shelf_unit
+  place: cracker_box_05 - shelf_unit
+  place: cracker_box_07 - shelf_unit
+  place: milk_carton_00 - shelf_unit
+  place: milk_carton_02 - shelf_unit
+  place: porridge_oats_01 - shelf_unit
+  place: rice_bag_03 - shelf_unit
+max drift of items waiting on the counter: 0.0012 m (milk_carton_02)
+max item rest error vs planned shelf pose: 0.0093 m (cracker_box_04)
+  milk_carton_02   level 1 spot 3  rest error 0.0044 m
+  milk_carton_00   level 1 spot 1  rest error 0.0026 m
+  porridge_oats_01 level 1 spot 2  rest error 0.0030 m
+  coffee_bag_06    level 1 spot 0  rest error 0.0028 m
+  cracker_box_05   level 1 spot 4  rest error 0.0038 m
+  cracker_box_07   level 1 spot 5  rest error 0.0032 m
+  cracker_box_04   level 0 spot 5  rest error 0.0093 m
+  rice_bag_03      level 0 spot 3  rest error 0.0092 m
+tree: transfer of rice_bag_03, 142 edges
+wrote /ws/build/arm-motion-control/run-m7-scratch/run_seed0.csv (146647 rows), /ws/build/arm-motion-control/run-m7-scratch/m0_pd_seed0.csv, /ws/build/arm-motion-control/run-m7-scratch/extras_seed0.json, /ws/build/arm-motion-control/run-m7-scratch/cell_seed0.mjb, /ws/build/arm-motion-control/run-m7-scratch/scenario_seed0.json
+summary: timing=quintic controller=m0-pd plant=ideal total_s=146.646 motion_s=138.746 max_tcp_mm=21.78 rms_tcp_mm=11.19 max_joint_rad=0.0191 max_tau_ratio=0.431 saturated_steps=0 held_transfer_contact_steps=22 arm_contact_steps=0 max_rest_error_mm=9.3

@@ -1,0 +1,42 @@
+config: timing toppra, controller pd-gravity, plant realistic, TOPP-RA grid 1000, knot stages 16
+planned 8 items in 0.54 s: 49 segments, 0 deferrals
+timed 41.5 s: approach 10.4 s (8 runs) descend 1.8 s (8 runs) lift 2.5 s (8 runs) transfer 12.7 s (8 runs) place 2.1 s (8 runs) retreat 2.1 s (8 runs) return 1.9 s (1 runs)
+motion 33.627 s, holds 7.900 s, total 41.527 s; timing computed in 1.91 s
+paths: 45 of 49 segments a spline through the planner's waypoints, 4 after subdividing the edges, 0 edge by edge; min clearance of the timed paths 0.0100 m (186647 samples at 1 mm)
+simulated 41.53 s in 41528 steps, wall 3.66 s (11.3x real time)
+max joint tracking error 0.0094 rad, max TCP error 0.0073 m
+RMS joint tracking error 2.056e-03 rad, RMS TCP error 0.00203 m, max TCP error at t = 39.557 s
+max |applied torque|/limit 0.906, max |commanded torque|/limit 0.906, saturated steps 0
+reference peaks / full limits: |qd| [1, 0.9502, 1, 1, 0.8752, 1], |qdd| [1.002, 1.003, 1.002, 1.001, 1.003, 1.002], |tau = RNEA(ref)| [0.3313, 0.7299, 0.3352, 0.3149, 0.2623, 0.09431]
+steps with the arm touching anything but the handled item: 0
+steps with the held item touching anything during transfers: 0
+steps with the held item touching anything during lifts: 78, places: 104
+  lift: coffee_bag_06 - counter
+  lift: cracker_box_04 - counter
+  lift: cracker_box_05 - counter
+  lift: cracker_box_07 - counter
+  lift: milk_carton_00 - counter
+  lift: milk_carton_02 - counter
+  lift: porridge_oats_01 - counter
+  lift: rice_bag_03 - counter
+  place: coffee_bag_06 - shelf_unit
+  place: cracker_box_04 - shelf_unit
+  place: cracker_box_05 - shelf_unit
+  place: cracker_box_07 - shelf_unit
+  place: milk_carton_00 - shelf_unit
+  place: milk_carton_02 - shelf_unit
+  place: porridge_oats_01 - shelf_unit
+  place: rice_bag_03 - shelf_unit
+max drift of items waiting on the counter: 0.0012 m (milk_carton_02)
+max item rest error vs planned shelf pose: 0.0030 m (milk_carton_00)
+  milk_carton_02   level 1 spot 3  rest error 0.0029 m
+  milk_carton_00   level 1 spot 1  rest error 0.0030 m
+  porridge_oats_01 level 1 spot 2  rest error 0.0030 m
+  coffee_bag_06    level 1 spot 0  rest error 0.0027 m
+  cracker_box_05   level 1 spot 4  rest error 0.0029 m
+  cracker_box_07   level 1 spot 5  rest error 0.0027 m
+  cracker_box_04   level 0 spot 5  rest error 0.0028 m
+  rice_bag_03      level 0 spot 3  rest error 0.0024 m
+tree: transfer of rice_bag_03, 142 edges
+wrote /ws/build/arm-motion-control/run-m7-scratch/run_seed0.csv (41529 rows), /ws/build/arm-motion-control/run-m7-scratch/pd_gravity_seed0.csv, /ws/build/arm-motion-control/run-m7-scratch/extras_seed0.json, /ws/build/arm-motion-control/run-m7-scratch/cell_seed0.mjb, /ws/build/arm-motion-control/run-m7-scratch/scenario_seed0.json
+summary: timing=toppra controller=pd-gravity plant=realistic total_s=41.527 motion_s=33.627 max_tcp_mm=7.26 rms_tcp_mm=2.03 max_joint_rad=0.0094 max_tau_ratio=0.906 saturated_steps=0 held_transfer_contact_steps=0 arm_contact_steps=0 max_rest_error_mm=3.0

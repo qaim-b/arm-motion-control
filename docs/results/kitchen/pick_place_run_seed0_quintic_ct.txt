@@ -1,0 +1,33 @@
+config: timing quintic, controller computed-torque, plant realistic, TOPP-RA grid 1000, knot stages 16
+planned 8 items in 0.41 s: 49 segments, 0 deferrals
+timed 146.6 s: approach 42.8 s (58 runs) descend 7.5 s (8 runs) lift 12.4 s (8 runs) transfer 53.6 s (83 runs) place 7.5 s (8 runs) retreat 7.5 s (8 runs) return 7.5 s (12 runs)
+motion 138.746 s, holds 7.900 s, total 146.646 s; timing computed in 0.00 s
+simulated 146.65 s in 146646 steps, wall 13.23 s (11.1x real time)
+max joint tracking error 0.0062 rad, max TCP error 0.0014 m
+RMS joint tracking error 1.772e-03 rad, RMS TCP error 0.00070 m, max TCP error at t = 107.125 s
+max |applied torque|/limit 0.573, max |commanded torque|/limit 0.573, saturated steps 0
+reference peaks / full limits: |qd| [0.5093, 0.5093, 0.5077, 0.4294, 0.4288, 0.5093], |qdd| [0.7404, 0.798, 0.532, 0.4153, 0.3475, 0.4897], |tau = RNEA(ref)| [0.171, 0.3942, 0.1812, 0.1249, 0.1052, 0.04457]
+steps with the arm touching anything but the handled item: 0
+steps with the held item touching anything during transfers: 0
+steps with the held item touching anything during lifts: 815, places: 0
+  lift: coffee_bag_06 - counter
+  lift: cracker_box_04 - counter
+  lift: cracker_box_05 - counter
+  lift: cracker_box_07 - counter
+  lift: milk_carton_00 - counter
+  lift: milk_carton_02 - counter
+  lift: porridge_oats_01 - counter
+  lift: rice_bag_03 - counter
+max drift of items waiting on the counter: 0.0012 m (milk_carton_02)
+max item rest error vs planned shelf pose: 0.0024 m (cracker_box_04)
+  milk_carton_02   level 1 spot 3  rest error 0.0023 m
+  milk_carton_00   level 1 spot 1  rest error 0.0022 m
+  porridge_oats_01 level 1 spot 2  rest error 0.0023 m
+  coffee_bag_06    level 1 spot 0  rest error 0.0023 m
+  cracker_box_05   level 1 spot 4  rest error 0.0023 m
+  cracker_box_07   level 1 spot 5  rest error 0.0023 m
+  cracker_box_04   level 0 spot 5  rest error 0.0024 m
+  rice_bag_03      level 0 spot 3  rest error 0.0022 m
+tree: transfer of rice_bag_03, 142 edges
+wrote /ws/build/arm-motion-control/run-m7-scratch/run_seed0.csv (146647 rows), /ws/build/arm-motion-control/run-m7-scratch/computed_torque_seed0.csv, /ws/build/arm-motion-control/run-m7-scratch/extras_seed0.json, /ws/build/arm-motion-control/run-m7-scratch/cell_seed0.mjb, /ws/build/arm-motion-control/run-m7-scratch/scenario_seed0.json
+summary: timing=quintic controller=computed-torque plant=realistic total_s=146.646 motion_s=138.746 max_tcp_mm=1.45 rms_tcp_mm=0.70 max_joint_rad=0.0062 max_tau_ratio=0.573 saturated_steps=0 held_transfer_contact_steps=0 arm_contact_steps=0 max_rest_error_mm=2.4

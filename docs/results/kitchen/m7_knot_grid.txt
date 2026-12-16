@@ -1,0 +1,37 @@
+# Seed-0 plan, TOPP-RA timing, computed torque on the ideal plant (the reference does not
+# depend on the plant). --knot-stages 0 is the uniform grid of --grid stages; otherwise the
+# grid is SplinePath::knotGrid(grid, knot-stages). 'reference peaks' are the largest ratios
+# of the 1 kHz reference to the full limits (bench/run_m7_kitchen.sh).
+-- --grid 1000 --knot-stages 0
+motion 33.614 s, holds 7.900 s, total 41.514 s; timing computed in 1.70 s
+reference peaks / full limits: |qd| [1.001, 0.9504, 1, 1, 0.8752, 1], |qdd| [1.165, 1.167, 1.36, 1.379, 3.445, 1.155], |tau = RNEA(ref)| [0.3247, 0.7532, 0.3352, 0.3122, 0.5285, 0.1036]
+-- --grid 1000 --knot-stages 1
+motion 33.716 s, holds 7.900 s, total 41.616 s; timing computed in 1.83 s
+reference peaks / full limits: |qd| [1, 0.9499, 1, 1, 0.8752, 1], |qdd| [1.073, 1.014, 1.068, 1.012, 1.012, 1.06], |tau = RNEA(ref)| [0.3275, 0.7299, 0.3352, 0.3101, 0.2517, 0.09487]
+-- --grid 1000 --knot-stages 2
+motion 33.711 s, holds 7.900 s, total 41.611 s; timing computed in 1.42 s
+reference peaks / full limits: |qd| [1, 0.9507, 1, 1, 0.8752, 1], |qdd| [1.071, 1.016, 1.068, 1.012, 1.014, 1.06], |tau = RNEA(ref)| [0.3275, 0.7299, 0.3352, 0.3101, 0.2517, 0.09487]
+-- --grid 1000 --knot-stages 4
+motion 33.685 s, holds 7.900 s, total 41.585 s; timing computed in 1.48 s
+reference peaks / full limits: |qd| [1, 0.9507, 1, 1, 0.8752, 1], |qdd| [1.073, 1.014, 1.024, 1.013, 1.013, 1.008], |tau = RNEA(ref)| [0.3275, 0.7299, 0.3352, 0.3103, 0.253, 0.09431]
+-- --grid 1000 --knot-stages 8
+motion 33.658 s, holds 7.900 s, total 41.558 s; timing computed in 1.38 s
+reference peaks / full limits: |qd| [1, 0.9509, 1, 1, 0.8752, 1], |qdd| [1.014, 1.013, 1.009, 1.006, 1.009, 1.005], |tau = RNEA(ref)| [0.3275, 0.7299, 0.3352, 0.3142, 0.2607, 0.09439]
+-- --grid 1000 --knot-stages 16
+motion 33.627 s, holds 7.900 s, total 41.527 s; timing computed in 1.37 s
+reference peaks / full limits: |qd| [1, 0.9502, 1, 1, 0.8752, 1], |qdd| [1.002, 1.003, 1.002, 1.001, 1.003, 1.002], |tau = RNEA(ref)| [0.3313, 0.7299, 0.3352, 0.3149, 0.2623, 0.09431]
+-- --grid 1000 --knot-stages 32
+motion 33.604 s, holds 7.900 s, total 41.504 s; timing computed in 1.76 s
+reference peaks / full limits: |qd| [1, 0.9513, 1, 1, 0.8752, 1], |qdd| [1, 1.001, 1.001, 1, 1.001, 1.001], |tau = RNEA(ref)| [0.3366, 0.7299, 0.3352, 0.3184, 0.2657, 0.09435]
+-- --grid 2000 --knot-stages 8
+motion 33.620 s, holds 7.900 s, total 41.520 s; timing computed in 1.96 s
+reference peaks / full limits: |qd| [1, 0.9516, 1, 1, 0.8752, 1], |qdd| [1.01, 1.004, 1.007, 1.006, 1.004, 1.003], |tau = RNEA(ref)| [0.3285, 0.7299, 0.3352, 0.3187, 0.2584, 0.09439]
+-- --grid 4000 --knot-stages 8
+motion 33.594 s, holds 7.900 s, total 41.494 s; timing computed in 2.57 s
+reference peaks / full limits: |qd| [1, 0.9526, 1, 1, 0.8752, 1], |qdd| [1.002, 1.001, 1.001, 1, 1.001, 1.002], |tau = RNEA(ref)| [0.3289, 0.7301, 0.3352, 0.3184, 0.2633, 0.09439]
+-- --grid 2000 --knot-stages 16
+motion 33.607 s, holds 7.900 s, total 41.507 s; timing computed in 2.29 s
+reference peaks / full limits: |qd| [1, 0.9529, 1, 1, 0.8752, 1], |qdd| [1.003, 1.002, 1.002, 1.001, 1.003, 1.001], |tau = RNEA(ref)| [0.3294, 0.7299, 0.3352, 0.3189, 0.2628, 0.09437]
+-- unit test ToppraTest.KnotGridKeepsTheLimitsWhereWaypointsAreClose (0.1 ms samples)
+uniform grid: max ratio 1286.523; knot grid: max ratio 1.0010 (1033 stages)
+[       OK ] ToppraTest.KnotGridKeepsTheLimitsWhereWaypointsAreClose (552 ms)
