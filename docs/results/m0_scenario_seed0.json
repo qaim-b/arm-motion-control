@@ -1,0 +1,20 @@
+{
+  "seed": 0,
+  "n_boxes": 12,
+  "redraws": 0,
+  "reach_m": 0.85,
+  "boxes": [
+    {"name": "box_00", "column": 0, "layer": 0, "size_m": [0.223969, 0.348822, 0.205935], "mass_kg": 2.59123, "position_m": [0.305572, -0.188685, -0.416532], "grasp_distance_from_shoulder_m": 0.596733},
+    {"name": "box_01", "column": 1, "layer": 0, "size_m": [0.326339, 0.335945, 0.263472], "mass_kg": 2.79434, "position_m": [0.308444, 0.187546, -0.387764], "grasp_distance_from_shoulder_m": 0.553078},
+    {"name": "box_02", "column": 2, "layer": 0, "size_m": [0.318528, 0.304313, 0.283652], "mass_kg": 1.50601, "position_m": [0.690793, -0.189355, -0.377674], "grasp_distance_from_shoulder_m": 0.819835},
+    {"name": "box_03", "column": 3, "layer": 0, "size_m": [0.222525, 0.20299, 0.283161], "mass_kg": 2.90566, "position_m": [0.694288, 0.186798, -0.377919], "grasp_distance_from_shoulder_m": 0.822436},
+    {"name": "box_04", "column": 0, "layer": 1, "size_m": [0.271425, 0.238563, 0.347061], "mass_kg": 3.94915, "position_m": [0.311701, -0.187322, -0.139534], "grasp_distance_from_shoulder_m": 0.385861},
+    {"name": "box_05", "column": 1, "layer": 1, "size_m": [0.225884, 0.219505, 0.247509], "mass_kg": 3.59001, "position_m": [0.309179, 0.190159, -0.131773], "grasp_distance_from_shoulder_m": 0.401247},
+    {"name": "box_06", "column": 2, "layer": 1, "size_m": [0.217316, 0.313681, 0.221584], "mass_kg": 1.24925, "position_m": [0.690959, -0.18657, -0.124556], "grasp_distance_from_shoulder_m": 0.73721},
+    {"name": "box_07", "column": 3, "layer": 1, "size_m": [0.279426, 0.281042, 0.27996], "mass_kg": 0.90604, "position_m": [0.692976, 0.187783, -0.095859], "grasp_distance_from_shoulder_m": 0.727743},
+    {"name": "box_08", "column": 0, "layer": 2, "size_m": [0.245217, 0.200411, 0.210479], "mass_kg": 1.19369, "position_m": [0.309135, -0.186077, 0.139736], "grasp_distance_from_shoulder_m": 0.370012},
+    {"name": "box_09", "column": 1, "layer": 2, "size_m": [0.315954, 0.303976, 0.211267], "mass_kg": 0.519739, "position_m": [0.311735, 0.194034, 0.0981154], "grasp_distance_from_shoulder_m": 0.369444},
+    {"name": "box_10", "column": 2, "layer": 2, "size_m": [0.233994, 0.320508, 0.290143], "mass_kg": 3.11805, "position_m": [0.686545, -0.18895, 0.131808], "grasp_distance_from_shoulder_m": 0.721121},
+    {"name": "box_11", "column": 3, "layer": 2, "size_m": [0.207354, 0.302703, 0.306861], "mass_kg": 3.08171, "position_m": [0.688351, 0.19497, 0.198051], "grasp_distance_from_shoulder_m": 0.739841}
+  ]
+}

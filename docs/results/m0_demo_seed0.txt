@@ -1,0 +1,7 @@
+pick waypoint 0.10 m above box_11
+seed 0: 12 boxes (0 redraws), model nq=90 nv=78 nbody=25
+simulated 9.00 s in 9000 steps, wall 0.64 s (14.2x real time)
+max joint tracking error 0.0134 rad, max TCP error 0.0139 m, final error 0.00853 rad
+max box displacement 0.0023 m (stack should stay put)
+steps with arm-to-cell contact: 0 of 9000
+wrote /ws/build/arm-motion-control/demo/demo_seed0.csv (271 rows), /ws/build/arm-motion-control/demo/cell_seed0.mjb, /ws/build/arm-motion-control/demo/scenario_seed0.json
