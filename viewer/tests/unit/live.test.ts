@@ -42,7 +42,7 @@ describe('LiveSource with the mock server', () => {
     const store = await live.start();
     expect(live.hello?.protocol).toBe('amc-live');
     expect(live.hello?.source).toBe('mock');
-    expect(store.scene.tracked.length).toBe(19);
+    expect(store.scene.tracked.length).toBe(15); // 7 arm bodies and 8 grocery items
     expect([...store.channels.keys()]).toEqual(['q', 'qd']);
     await until(() => store.frames.count > 5, 3000, 'state messages');
     expect(store.tool!.count).toBeGreaterThan(5);
@@ -55,10 +55,10 @@ describe('LiveSource with the mock server', () => {
   });
 
   it('runs a job, brakes on emergency stop, and measures the stop', async () => {
-    const ack = await live.send({ cmd: 'send_job', args: { item: 'box_11' } });
+    const ack = await live.send({ cmd: 'send_job', args: { item: 'rice_bag_03' } });
     expect(ack.job).toMatch(/^J\d+$/);
     await until(() => statuses.at(-1)?.state === 'moving', 3000, 'moving');
-    await expect(live.send({ cmd: 'send_job', args: { item: 'box_11' } })).rejects.toMatchObject({ code: 'busy' });
+    await expect(live.send({ cmd: 'send_job', args: { item: 'rice_bag_03' } })).rejects.toMatchObject({ code: 'busy' });
     await new Promise((r) => setTimeout(r, 900)); // let the arm get up to speed
     await live.send({ cmd: 'estop' });
     const store = live.store!;
@@ -74,7 +74,7 @@ describe('LiveSource with the mock server', () => {
   });
 
   it('rejects a job while stopped, then resets to idle', async () => {
-    await expect(live.send({ cmd: 'send_job', args: { item: 'box_11' } })).rejects.toBeInstanceOf(CommandError);
+    await expect(live.send({ cmd: 'send_job', args: { item: 'rice_bag_03' } })).rejects.toBeInstanceOf(CommandError);
     await live.send({ cmd: 'reset' });
     await until(() => statuses.at(-1)?.state === 'idle', 3000, 'idle after reset');
   });

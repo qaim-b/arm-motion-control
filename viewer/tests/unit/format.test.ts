@@ -86,9 +86,9 @@ describe('the exported seed 0 bundle (real run)', () => {
     for (const b of json.buffers) expect(isGzip(readFileSync(join(SEED0_DIR, b.uri)))).toBe(true);
   });
 
-  it('decodes: 19 tracked bodies, unit quaternions, meshes inside their bounds', () => {
+  it('decodes: 15 tracked bodies, unit quaternions, meshes inside their bounds', () => {
     const run = decodeFromDisk(SEED0_DIR);
-    expect(run.frames.bodies).toBe(19);
+    expect(run.frames.bodies).toBe(15); // 7 arm bodies and 8 grocery items
     const p = run.frames.poses;
     let worstQuat = 0;
     for (let i = 0; i < p.length; i += 7) {
@@ -107,7 +107,11 @@ describe('the exported seed 0 bundle (real run)', () => {
     });
     expect(outside).toBe(0);
     expect(tris).toBe(121783);
-    expect(run.channels.map((c) => c.meta.id)).toEqual(['q', 'qd']);
-    expect(run.channels.find((c) => c.meta.id === 'tau')).toBeUndefined();
+    expect(run.channels.map((c) => c.meta.id)).toEqual(['q', 'qd', 'tau', 'e']);
+    // Torque and tracking error come from the producer's signals file, and say so.
+    expect(run.channels.find((c) => c.meta.id === 'tau')?.meta.source).toContain('m0_pd_seed0.csv');
+    expect(run.json.events.filter((e) => e.kind === 'grasp')).toHaveLength(8);
+    expect(run.json.events.filter((e) => e.kind === 'release')).toHaveLength(8);
+    expect(Object.keys(run.json.overlays).sort()).toEqual(['path', 'tree']);
   });
 });

@@ -4,11 +4,11 @@
  "scenarios": [
   {
    "id": "seed0",
-   "title": "Waypoint run, seed 0",
-   "description": "Seeded cell with 12 items. The arm moves from home to above the top item, back home, to above the place table and home again, on the M0 joint PD controller without gravity compensation. No grasp yet: planning, time-optimal timing and model-based control arrive in later milestones.",
+   "title": "Groceries onto the shelves, seed 0",
+   "description": "Kitchen scene, seed 0: eight grocery items go from the counter onto the two shelf levels, planned by the M3 sequencer (RRT-Connect transits, straight descents and lifts, suction grasp). The tree layer shows the planner's search for the rice bag's transfer into the low shelf, under the middle board. Timing is a stand-in until M5 (a quintic along the planned waypoints, joints at most 1.6 rad/s) and control is the M0 joint PD without gravity compensation until M6, so the arm sags by up to 2 cm.",
    "bundle": "seed0/bundle.json",
-   "duration": 9.0,
-   "gzipBytes": 1588470
+   "duration": 146.646,
+   "gzipBytes": 2867856
   }
  ]
 }

@@ -7,19 +7,23 @@ per frame, the tool point, and time series for the plots. The format is versione
 in viewer/FORMAT.md; this script is its reference writer.
 
 Inputs
-  --model   cell_seed<N>.mjb from apps/demo_view (hermetic: meshes and seeded items embedded)
-  --log     CSV "time,qpos_0,...,qpos_{nq-1}" from the same run (1 kHz: demo_view --fps 1000)
+  --model   cell_seed<N>.mjb from apps/pick_place_run or apps/demo_view (hermetic: meshes and
+            seeded items embedded)
+  --log     CSV "time,qpos_0,...,qpos_{nq-1}" from the same run (1 kHz: pick_place_run logs every
+            step; demo_view needs --fps 1000)
   optional, each validated when given (schemas in viewer/FORMAT.md, "Producer inputs"):
   --scenario  scenario_seed<N>.json (item masses and sizes)
   --signals   CSV "time,<group>_<joint>,..." with more time series, e.g. tau_0..tau_5
   --extras    JSON with limits, events, annotations, targets, planner tree and planned path
 
-Run inside the dev container, e.g.:
+Run inside the dev container, e.g. (the deployed seed-0 bundle; exact command in viewer/FORMAT.md):
 
-  build/amc-viewer/apps/demo_view --seed 0 --fps 1000 --out /ws/build/amc-viewer/demo
-  python3 scripts/export_viewer.py --model /ws/build/amc-viewer/demo/cell_seed0.mjb \\
-      --log /ws/build/amc-viewer/demo/demo_seed0.csv \\
-      --scenario /ws/build/amc-viewer/demo/scenario_seed0.json \\
+  /ws/build/arm-motion-control/release/apps/pick_place_run --seed 0 \\
+      --out /ws/build/arm-motion-control/run
+  R=/ws/build/arm-motion-control/run
+  python3 scripts/export_viewer.py --model $R/cell_seed0.mjb --log $R/run_seed0.csv \\
+      --scenario $R/scenario_seed0.json --signals $R/m0_pd_seed0.csv \\
+      --extras $R/extras_seed0.json --frame-rate 25 --channel-rate 40 \\
       --id seed0 --out viewer/public/data --manifest viewer/public/data/manifest.json
 """
 
@@ -178,7 +182,7 @@ def load_signals(path: Path, t_log: np.ndarray) -> tuple[np.ndarray, dict[str, n
 
 
 def label_of(name: str) -> str:
-    """'shoulder_pan_joint' -> 'Shoulder pan', 'box_11' -> 'Box 11'."""
+    """'shoulder_pan_joint' -> 'Shoulder pan', 'rice_bag_03' -> 'Rice bag 03'."""
     s = re.sub(r"_(joint|link)$", "", name).replace("_", " ").strip()
     return s[:1].upper() + s[1:] if s else name
 

@@ -27,19 +27,23 @@ Commands:
 
 ```bash
 # in the dev container, from the repository root (scripts/dev.sh '<cmd>' runs it there)
-cmake -S . -B /ws/build/amc-viewer -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++-13
-cmake --build /ws/build/amc-viewer --target demo_view
-/ws/build/amc-viewer/apps/demo_view --seed 0 --fps 1000 --out /ws/build/amc-viewer/demo
-python3 scripts/export_viewer.py --model /ws/build/amc-viewer/demo/cell_seed0.mjb \
-    --log /ws/build/amc-viewer/demo/demo_seed0.csv \
-    --scenario /ws/build/amc-viewer/demo/scenario_seed0.json \
-    --id seed0 --title "Waypoint run, seed 0" --producer "apps/demo_view --seed 0 --fps 1000" \
-    --description "Seeded cell with 12 items. The arm moves from home to above the top item, back home, to above the place table and home again, on the M0 joint PD controller without gravity compensation. No grasp yet: planning, time-optimal timing and model-based control arrive in later milestones." \
+cmake --preset release
+cmake --build --preset release --target pick_place_run
+/ws/build/arm-motion-control/release/apps/pick_place_run --seed 0 --out /ws/build/arm-motion-control/run
+R=/ws/build/arm-motion-control/run
+python3 scripts/export_viewer.py --model $R/cell_seed0.mjb --log $R/run_seed0.csv \
+    --scenario $R/scenario_seed0.json --signals $R/m0_pd_seed0.csv --extras $R/extras_seed0.json \
+    --frame-rate 25 --channel-rate 40 \
+    --id seed0 --title "Groceries onto the shelves, seed 0" \
+    --producer "apps/pick_place_run --seed 0" \
+    --description "Kitchen scene, seed 0: eight grocery items go from the counter onto the two shelf levels, planned by the M3 sequencer (RRT-Connect transits, straight descents and lifts, suction grasp). The tree layer shows the planner's search for the rice bag's transfer into the low shelf, under the middle board. Timing is a stand-in until M5 (a quintic along the planned waypoints, joints at most 1.6 rad/s) and control is the M0 joint PD without gravity compensation until M6, so the arm sags by up to 2 cm." \
     --out viewer/public/data --manifest viewer/public/data/manifest.json
 
 # on the host, in viewer/
 npm install
 npm run dev                      # http://localhost:5173/
+npm run build                    # dist/ for GitHub Pages (base /arm-motion-control/)
+npm run build:root               # dist/ for a host that serves the viewer at / (base /)
 npm run mock                     # mock live server on ws://localhost:8765
                                  # then http://localhost:5173/?live
 ```
@@ -65,8 +69,8 @@ The viewer fetches `manifest.json`, then only the chosen scenario (lazy loading)
 
 ```json
 { "format": "amc-viewer-manifest", "version": 1,
-  "scenarios": [ { "id": "seed0", "title": "Waypoint run, seed 0", "description": "...",
-                   "bundle": "seed0/bundle.json", "duration": 9.0, "gzipBytes": 1588511 } ] }
+  "scenarios": [ { "id": "seed0", "title": "Groceries onto the shelves, seed 0", "description": "...",
+                   "bundle": "seed0/bundle.json", "duration": 146.646, "gzipBytes": 2867856 } ] }
 ```
 
 `bundle` is relative to the manifest. The exporter adds or replaces an entry with `--manifest`.
@@ -116,7 +120,7 @@ row-major (one row of `components` per item). Every view starts 4-byte aligned.
 
 | field | meaning |
 |---|---|
-| `name`, `label` | MuJoCo name; label for the UI (`box_11` -> `Box 11`) |
+| `name`, `label` | MuJoCo name; label for the UI (`rice_bag_03` -> `Rice bag 03`) |
 | `role` | `world`; `robot` (the subtree holding the actuated joints); `item` (a body with a free joint, such as a box or a grocery item); `fixture` (everything else) |
 | `parent` | parent body index |
 | `pose` | world pose at the first frame: `[x, y, z, qw, qx, qy, qz]` |
@@ -216,7 +220,7 @@ hatched keep-out zones, and the parts of a trace within 2 % of a limit in the li
 ### 1.8 Events
 
 ```json
-{ "t": 4.21, "kind": "stop", "label": "Emergency stop", "item": "box_11", "t_end": 4.33 }
+{ "t": 4.21, "kind": "stop", "label": "Emergency stop", "item": "rice_bag_03", "t_end": 4.33 }
 ```
 
 `kind` is one of `grasp release stop contact fault note phase`. `item` (optional) must name an
@@ -241,7 +245,7 @@ true mass as `reference`.
 ### 1.10 Targets
 
 ```json
-{ "kind": "pick", "label": "Box 11 grasp", "pose": [0.42, 0.11, 0.18, 0, 1, 0, 0] }
+{ "kind": "pick", "label": "Rice bag 03 grasp", "pose": [0.42, 0.11, 0.18, 0, 1, 0, 0] }
 ```
 
 `kind` is `pick`, `place` or `via`; `pose` is world `x y z qw qx qy qz` (unit quaternion).
@@ -269,7 +273,7 @@ dropped silently.
 
 - `--model`: the hermetic compiled model (`Simulation::saveModelBinary`).
 - `--log`: CSV `time,qpos_0,...,qpos_{nq-1}`, strictly increasing time. Write it at 1 kHz
-  (`demo_view --fps 1000`) so `qd` from differences is accurate.
+  (`pick_place_run` logs every 1 ms step) so `qd` from differences is accurate.
 
 ### 2.2 `--signals FILE.csv`
 
@@ -291,9 +295,9 @@ All keys optional; unknown keys are an error (to catch typos).
 {
   "limits":  { "qd": { "lower": [-3.14, ...], "upper": [3.14, ...], "source": "UR5e datasheet via config/limits.yaml" } },
   "channels": { "jerk": { "label": "Joint jerk", "unit": "rad/s³" } },
-  "events":  [ { "t": 2.10, "kind": "grasp", "item": "box_11", "label": "Grasp" } ],
+  "events":  [ { "t": 2.10, "kind": "grasp", "item": "rice_bag_03", "label": "Grasp" } ],
   "annotations": [ { "label": "Payload mass", "value": 2.31, "unit": "kg", "reference": { "label": "true", "value": 2.35 } } ],
-  "targets": [ { "kind": "pick", "label": "Box 11", "pose": [0.42, 0.11, 0.18, 0, 1, 0, 0] } ],
+  "targets": [ { "kind": "pick", "label": "Rice bag 03", "pose": [0.42, 0.11, 0.18, 0, 1, 0, 0] } ],
   "tree":    { "edges": [ [0, q0..q5, q0'..q5'], ... ], "source": "RRT-Connect, seed 3, 812 nodes" },
   "path":    { "waypoints": [ [q0..q5], ... ], "source": "shortcut + cubic spline" },
   "notes":   [ "free text shown under provenance" ]
@@ -305,7 +309,7 @@ All keys optional; unknown keys are an error (to catch typos).
 
 ### 2.4 `--scenario FILE.json`
 
-The scenario file `demo_view` writes (`boxes` or `items`: `name`, `mass_kg`, `size_m`). Adds
+The scenario file `demo_view` and `pick_place_run` write (`boxes` or `items`: `name`, `mass_kg`, `size_m`). Adds
 item masses and sizes for the item tooltip.
 
 ### 2.5 Which milestone adds what
@@ -335,11 +339,11 @@ for testing (it replays a recorded bundle and says so in `hello.source`).
 ```json
 { "type": "hello", "protocol": "amc-live", "version": 1, "source": "bridge",
   "server": "rcs-bridge 0.3", "scene": { "bundle": "data/seed0/bundle.json" },
-  "bodies": ["shoulder_link", "upper_arm_link", "...", "box_11"], "tool": true,
+  "bodies": ["shoulder_link", "upper_arm_link", "...", "rice_bag_03"], "tool": true,
   "channels": [ { "id": "q", "label": "Joint position", "unit": "rad",
                   "limits": { "lower": [...], "upper": [...], "source": "..." }, "source": "encoders" },
                 { "id": "qd" }, { "id": "tau" } ],
-  "items": ["box_00", "...", "box_11"],
+  "items": ["milk_carton_00", "...", "cracker_box_07"],
   "commands": ["send_job", "stop", "estop", "reset"] }
 ```
 
@@ -366,7 +370,7 @@ A message with the wrong number of poses is ignored. The viewer keeps the last 1
 ```json
 { "type": "status", "t": 12.35, "state": "moving",
   "loop": { "rate_hz": 999.8, "jitter_p50_us": 3.1, "jitter_max_us": 41.0, "period_us": 1000 },
-  "job": { "id": "J7", "item": "box_11", "phase": "Moving", "progress": 0.42 }, "fault": null }
+  "job": { "id": "J7", "item": "rice_bag_03", "phase": "Moving", "progress": 0.42 }, "fault": null }
 ```
 
 - `state`: the controller's state machine: `idle`, `planning`, `moving`, `stopping` (controlled
@@ -382,7 +386,7 @@ stream (1.8) and marks it on the timeline, the plots and the 3D trail.
 ### 3.2 Viewer to server: commands
 
 ```json
-{ "type": "command", "id": "c12", "cmd": "send_job", "args": { "item": "box_11" } }
+{ "type": "command", "id": "c12", "cmd": "send_job", "args": { "item": "rice_bag_03" } }
 { "type": "command", "id": "c13", "cmd": "estop" }
 { "type": "command", "id": "c14", "cmd": "stop" }
 { "type": "command", "id": "c15", "cmd": "reset" }

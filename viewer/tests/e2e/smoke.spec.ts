@@ -34,7 +34,7 @@ test('recorded run: loads, plays, scrubs, toggles a layer, no console errors', a
   await page.emulateMedia({ reducedMotion: 'reduce' }); // starts paused: deterministic
   await page.goto('./');
   await ready(page);
-  await expect(page.locator('.run-title')).toHaveText('Waypoint run, seed 0');
+  await expect(page.locator('.run-title')).toHaveText('Groceries onto the shelves, seed 0');
   await expect(page.locator('table.strips tbody tr')).toHaveCount(6);
   const start = await viewer(page);
   expect(start.playing).toBe(false);
@@ -110,7 +110,7 @@ test('live mode with the mock server: job, emergency stop, reset', async ({ page
   await expect(page.locator('.conn')).toContainText('Connected');
   await expect(page.locator('.state')).toHaveText('Idle');
 
-  await page.getByLabel('Item').selectOption('box_11');
+  await page.getByLabel('Item').selectOption('rice_bag_03');
   await page.getByRole('button', { name: 'Send job' }).click();
   await expect(page.locator('.state')).toHaveText('Moving', { timeout: 5000 });
   await page.waitForTimeout(1000);
