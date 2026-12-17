@@ -290,6 +290,22 @@ Simulation Simulation::create(const ScenarioConfig& config) {
   return Simulation(model, std::move(scenario));
 }
 
+Simulation Simulation::create(const Kitchen& kitchen, const std::string& cell_xml) {
+  std::array<char, kErrorSize> error{};
+  SpecPtr spec(mj_parseXML(cell_xml.c_str(), nullptr, error.data(), kErrorSize));
+  if (!spec) fail("cannot parse '" + cell_xml + "': " + error.data());
+  std::unique_ptr<mjModel, ModelDeleter> cell_model(mj_compile(spec.get(), nullptr));
+  if (!cell_model) fail(std::string("cannot compile cell: ") + mjs_getError(spec.get()));
+  Scenario scenario = kitchenScenario(kitchen, readCellGeometry(*cell_model));
+  scenario.config.cell_xml = cell_xml;
+  cell_model.reset();
+
+  addBoxes(spec.get(), scenario);
+  mjModel* model = mj_compile(spec.get(), nullptr);
+  if (model == nullptr) fail(std::string("cannot compile scene: ") + mjs_getError(spec.get()));
+  return Simulation(model, std::move(scenario));
+}
+
 Simulation Simulation::fromXmlFile(const std::string& path) {
   std::array<char, kErrorSize> error{};
   mjModel* model = mj_loadXML(path.c_str(), nullptr, error.data(), kErrorSize);

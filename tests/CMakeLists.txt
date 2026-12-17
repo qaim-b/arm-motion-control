@@ -14,7 +14,7 @@ function(amc_add_test name)
   gtest_discover_tests(${name} DISCOVERY_MODE PRE_TEST DISCOVERY_TIMEOUT 120 PROPERTIES TIMEOUT 900)
 endfunction()
 
-amc_add_test(test_sim sim/test_scenario.cpp sim/test_simulation.cpp)
+amc_add_test(test_sim sim/test_scenario.cpp sim/test_simulation.cpp sim/test_kitchen.cpp)
 amc_add_test(test_model model/test_robot_model.cpp model/test_model_files.cpp)
 amc_add_test(test_kinematics
   kinematics/test_forward_kinematics.cpp

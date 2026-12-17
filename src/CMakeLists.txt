@@ -34,6 +34,7 @@ amc_target_warnings(amc_collision)
 
 add_library(amc_sim STATIC
   sim/scenario.cpp
+  sim/kitchen.cpp
   sim/simulation.cpp
   sim/cell_obstacles.cpp
   sim/trajectory_log.cpp)

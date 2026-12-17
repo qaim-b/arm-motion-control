@@ -1,0 +1,28 @@
+# The standard kitchen for the kitchen helper (format: include/amc/sim/kitchen.hpp).
+#
+# The cell is models/cell.xml: the arm on the counter, the wall behind it, the open shelf unit
+# at the end of the counter with two boards. A person stands at the front edge of the counter
+# (world y = -0.28) and asks for an item. The arm takes it from its shelf spot and puts it down
+# at a handover spot near that edge.
+#
+# Shelf spots run along each board, six of them, 0.15 m apart: spot 0 is by the wall
+# (world y = +0.375), spot 5 at the front (y = -0.375). The items use the four middle spots.
+# Heavy items live low, light and tall ones on the middle board, as in most kitchens.
+
+kitchen standard kitchen
+
+# Handover spots on the counter top, 10-14 cm in from the front edge, within the arm's
+# comfortable band (0.28-0.78 m from its axis). A fetch uses the first spot that is free.
+handover 0.42 -0.16 0
+handover 0.58 -0.16 0
+handover 0.28 -0.12 0
+
+# name      kind           level spot turn  label
+item rice     rice_bag      low   1    1     Rice
+item pasta    pasta_box     low   2    1     Pasta
+item sugar    sugar_box     low   3    1     Sugar
+item crackers cracker_box   low   4    1     Crackers
+item cereal   cereal_box    mid   1    1     Cereal
+item oats     porridge_oats mid   2    1     Oats
+item coffee   coffee_bag    mid   3    1     Coffee
+item tea      tea_box       mid   4    1     Tea

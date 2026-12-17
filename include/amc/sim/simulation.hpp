@@ -19,6 +19,7 @@
 
 #include <amc/core/types.hpp>
 #include <amc/model/robot_model.hpp>
+#include <amc/sim/kitchen.hpp>
 #include <amc/sim/scenario.hpp>
 
 namespace amc::sim {
@@ -43,6 +44,10 @@ class Simulation {
  public:
   /// Cell from config.cell_xml plus the boxes of generateScenario(config). Throws on errors.
   static Simulation create(const ScenarioConfig& config);
+  /// The cell with a fixed kitchen's items on their shelf spots (kitchenScenario). The
+  /// scenario's config.cell_xml is `cell_xml`, its seed 0. Throws on errors.
+  static Simulation create(const Kitchen& kitchen,
+                           const std::string& cell_xml = defaultCellXmlPath());
   /// Any MJCF file that contains the arm (no boxes). Throws on errors.
   static Simulation fromXmlFile(const std::string& path);
 
