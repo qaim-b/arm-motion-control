@@ -30,7 +30,8 @@ amc_add_test(test_collision
 amc_add_test(test_planning
   planning/test_rrt_connect.cpp
   planning/test_cartesian_path.cpp
-  planning/test_pick_place.cpp)
+  planning/test_pick_place.cpp
+  planning/test_fetch.cpp)
 
 # M4/M5
 amc_add_test(test_dynamics dynamics/test_spatial.cpp dynamics/test_dynamics_model.cpp)

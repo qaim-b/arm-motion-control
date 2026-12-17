@@ -15,6 +15,14 @@
 // Usage: pick_place_run [--seed N] [--out DIR] [--tree K] [--timing toppra|quintic]
 //                       [--controller computed-torque|pd-gravity|m0-pd] [--plant realistic|ideal]
 //                       [--grid N] [--knot-stages M]
+//                       [--kitchen FILE|standard --fetch NAME[,NAME...]|all] [--tag TAG]
+//   --kitchen, --fetch  the kitchen helper (sim/kitchen.hpp, planning/fetch.hpp): the items of a
+//             fixed kitchen stand on their shelf spots, and the run fetches the named items one
+//             after the other to the handover spots on the counter (planFetch, each from the
+//             world the previous fetches left, so the handover spots fill up in order; for
+//             independent trials, run once per item). Files are tagged --tag (default
+//             "kitchen") instead of seed<N>. Every fetched item gets a "fetch:" line with its
+//             verdict (see kFetch*), and the exit code is 3 if any item failed.
 //   --tree K  show the RRT-Connect tree of the K-th item's transfer (pick order); default: the
 //             largest tree among transfers to the lowest shelf level that needed the planner.
 //   --grid N, --knot-stages M  TOPP-RA grid: SplinePath::knotGrid(N, M), defaults 1000 and 16;
@@ -87,8 +95,10 @@
 #include <amc/control/velocity_estimator.hpp>
 #include <amc/dynamics/dynamics_model.hpp>
 #include <amc/kinematics/forward_kinematics.hpp>
+#include <amc/planning/fetch.hpp>
 #include <amc/planning/pick_place.hpp>
 #include <amc/sim/cell_obstacles.hpp>
+#include <amc/sim/kitchen.hpp>
 #include <amc/sim/plant.hpp>
 #include <amc/sim/simulation.hpp>
 #include <amc/sim/trajectory_log.hpp>
@@ -127,6 +137,10 @@ constexpr double kCheckResolution = 1e-3;  // m, displacement bound between chec
 constexpr double kNaturalFrequency = 80.0;  // rad/s
 constexpr double kDampingRatio = 1.0;
 constexpr double kVelocityCutoff = 100.0;  // Hz
+// Kitchen fetch verdict: the item must end released, upright and near its planned handover
+// pose. 1 cm leaves room for the 2 mm drop and the small slide of a box set down on a counter.
+constexpr double kFetchMaxRestError = 0.01;  // m, item centre vs planned handover pose
+constexpr double kFetchMaxTilt = 5.0;        // deg, item z axis from vertical
 
 enum class Timing : std::uint8_t { kToppra, kQuintic };
 enum class ControllerKind : std::uint8_t { kComputedTorque, kPdGravity, kM0Pd };
@@ -141,6 +155,9 @@ struct Args {
   Timing timing = Timing::kToppra;
   ControllerKind controller = ControllerKind::kComputedTorque;
   PlantKind plant = PlantKind::kRealistic;
+  std::string kitchen;             // kitchen file, "" = seeded scenario
+  std::vector<std::string> fetch;  // item names, or {"all"}
+  std::string tag;
 };
 
 const char* toString(Timing t) {
@@ -191,6 +208,16 @@ Args parseArgs(int argc, char** argv) {
     } else if (key == "--knot-stages") {
       a.knot_stages = std::stoi(next());
       if (a.knot_stages < 0) throw std::runtime_error("--knot-stages must be >= 0");
+    } else if (key == "--kitchen") {
+      a.kitchen = next();
+      if (a.kitchen == "standard") a.kitchen = amc::sim::standardKitchenPath();
+    } else if (key == "--fetch") {
+      std::stringstream ss(next());
+      std::string item;
+      while (std::getline(ss, item, ','))
+        if (!item.empty()) a.fetch.push_back(item);
+    } else if (key == "--tag") {
+      a.tag = next();
     } else if (key == "--tree") {
       a.tree = std::stoi(next());
     } else if (key == "--timing") {
@@ -223,10 +250,14 @@ Args parseArgs(int argc, char** argv) {
         throw std::runtime_error("--plant must be realistic or ideal");
       }
     } else {
-      throw std::runtime_error("unknown argument " + key +
-                               " (use --seed N --out DIR --tree K --timing T --controller C "
-                               "--plant P --grid N --knot-stages M)");
+      throw std::runtime_error(
+          "unknown argument " + key +
+          " (use --seed N --out DIR --tree K --timing T --controller C "
+          "--plant P --grid N --knot-stages M --kitchen F --fetch A,B --tag T)");
     }
+  }
+  if (a.kitchen.empty() != a.fetch.empty()) {
+    throw std::runtime_error("--kitchen and --fetch go together");
   }
   return a;
 }
@@ -498,7 +529,10 @@ int main(int argc, char** argv) {
   try {
     const Args args = parseArgs(argc, argv);
     std::filesystem::create_directories(args.out);
-    const std::string tag = "seed" + std::to_string(args.seed);
+    const bool kitchen_mode = !args.kitchen.empty();
+    const std::string tag = !args.tag.empty() ? args.tag
+                            : kitchen_mode    ? std::string("kitchen")
+                                              : "seed" + std::to_string(args.seed);
     std::printf("config: timing %s, controller %s, plant %s, TOPP-RA grid %d, knot stages %d\n",
                 toString(args.timing), toString(args.controller), toString(args.plant), args.grid,
                 args.knot_stages);
@@ -509,7 +543,11 @@ int main(int argc, char** argv) {
                                                ? amc::sim::PlantOptions::ideal()
                                                : amc::sim::PlantOptions{};
     plant_options.contacts = true;
-    amc::sim::Plant plant(amc::sim::Simulation::create(config), plant_options);
+    amc::sim::Kitchen kitchen;
+    if (kitchen_mode) kitchen = amc::sim::loadKitchen(args.kitchen);
+    amc::sim::Plant plant(
+        kitchen_mode ? amc::sim::Simulation::create(kitchen) : amc::sim::Simulation::create(config),
+        plant_options);
     amc::sim::Simulation& sim = plant.simulation();
     const amc::RobotModel& robot = sim.robot();
     const amc::sim::Scenario& sc = sim.scenario();
@@ -522,8 +560,49 @@ int main(int argc, char** argv) {
     planning::PickPlaceOptions options;
     options.seed = args.seed;
     options.rrt.record_tree = true;
-    const planning::PickPlacePlan plan =
-        planning::planPickPlace(cell.checker, cell.box_ids, sc, options);
+    planning::PickPlacePlan plan;
+    if (!kitchen_mode) {
+      plan = planning::planPickPlace(cell.checker, cell.box_ids, sc, options);
+    } else {
+      // One fetch after the other, each planned in the world the previous ones left: fetched
+      // items stand at their handover poses. Each fetch's scenes are relative to that world, so
+      // the world is merged into them (sceneChecker applies removals, then placements).
+      std::vector<int> items;
+      for (const std::string& name : args.fetch) {
+        if (name == "all") {
+          for (int i = 0; i < static_cast<int>(kitchen.items.size()); ++i)
+            items.push_back(i);
+          continue;
+        }
+        const int i = amc::sim::findItem(kitchen, name);
+        if (i < 0) throw std::runtime_error("no item '" + name + "' in " + args.kitchen);
+        items.push_back(i);
+      }
+      planning::SceneState world;
+      plan.success = true;
+      for (const int item : items) {
+        const amc::collision::CollisionChecker base =
+            planning::sceneChecker(cell.checker, cell.box_ids, sc, world);
+        planning::PickPlacePlan one =
+            planning::planFetch(base, cell.box_ids, sc, item, kitchen.handover, options);
+        plan.planning_time += one.planning_time;
+        if (!one.success) {
+          plan.success = false;
+          plan.failure = one.failure;
+          break;
+        }
+        for (planning::PathSegment& seg : one.segments) {
+          seg.scene.removed_boxes.insert(seg.scene.removed_boxes.begin(),
+                                         world.removed_boxes.begin(), world.removed_boxes.end());
+          seg.scene.placed.insert(seg.scene.placed.begin(), world.placed.begin(),
+                                  world.placed.end());
+          plan.segments.push_back(std::move(seg));
+        }
+        world.removed_boxes.push_back(item);
+        world.placed.push_back({item, one.boxes[0].place_pose});
+        plan.boxes.push_back(std::move(one.boxes[0]));
+      }
+    }
     if (!plan.success) throw std::runtime_error("planning failed: " + plan.failure);
     std::printf("planned %zu items in %.2f s: %zu segments, %d deferrals\n", plan.boxes.size(),
                 plan.planning_time, plan.segments.size(), plan.deferrals);
@@ -963,8 +1042,10 @@ int main(int argc, char** argv) {
         first = false;
       }
       if (ps >= 0) {
-        f << ",\n  {\"kind\": \"place\", \"label\": \"" << label << " on shelf level "
-          << b.place_level << "\", \"pose\": ";
+        f << ",\n  {\"kind\": \"place\", \"label\": \"" << label
+          << (b.place_level >= 0 ? " on shelf level " + std::to_string(b.place_level)
+                                 : " at handover spot " + std::to_string(b.place_spot))
+          << "\", \"pose\": ";
         writePose(
             f, amc::toolPose(robot, plan.segments[static_cast<std::size_t>(ps)].waypoints.back()));
         f << "}";
@@ -1011,13 +1092,19 @@ int main(int argc, char** argv) {
         last = &q;
       }
     }
-    f << "\n], \"source\": \"planPickPlace, seed " << args.seed << ": " << plan.segments.size()
+    f << "\n], \"source\": \""
+      << (kitchen_mode ? "planFetch, " + kitchen.name
+                       : "planPickPlace, seed " + std::to_string(args.seed))
+      << ": " << plan.segments.size()
       << " segments; transits by RRT-Connect then shortcuts, descents, lifts and retreats as "
          "straight tool lines\"},\n";
     f << "\"notes\": [\n"
       << "  \"Plan: M3 pick-place sequencer (planning time " << fixed(plan.planning_time, 2)
-      << " s, " << plan.deferrals
-      << " deferrals). Every item from the counter onto a shelf spot it fits.\",\n";
+      << " s, " << plan.deferrals << " deferrals). "
+      << (kitchen_mode ? "Kitchen helper: each requested item from its shelf spot to a handover "
+                         "spot on the counter, then back to the start pose."
+                       : "Every item from the counter onto a shelf spot it fits.")
+      << "\",\n";
     if (args.timing == Timing::kToppra) {
       f << "  \"Timing: TOPP-RA (M5), time-optimal from rest to rest on each planned segment, "
            "along a C2 cubic spline through its waypoints (grid through the spline's knots). "
@@ -1128,6 +1215,25 @@ int main(int argc, char** argv) {
                   b.place_level, b.place_spot,
                   (sim.boxPose(b.box).translation() - b.place_pose.translation()).norm());
     }
+    int fetched_ok = 0;
+    if (kitchen_mode) {
+      // The verdict per fetched item, from the simulation's final state.
+      for (const planning::BoxPlan& b : plan.boxes) {
+        const Pose rest = sim.boxPose(b.box);
+        const double err = (rest.translation() - b.place_pose.translation()).norm();
+        const double tilt =
+            std::acos(std::clamp(rest.linear()(2, 2), -1.0, 1.0)) * 180.0 / 3.14159265358979;
+        const bool released = sim.attachedBox() != b.box;
+        const bool ok = released && err <= kFetchMaxRestError && tilt <= kFetchMaxTilt &&
+                        arm_contact_steps == 0 && transfer_contact_steps == 0;
+        fetched_ok += ok ? 1 : 0;
+        std::printf(
+            "fetch: item=%s ok=%d handover=%d rest_error_mm=%.1f tilt_deg=%.2f released=%d\n",
+            sc.boxes[static_cast<std::size_t>(b.box)].name.c_str(), ok ? 1 : 0, b.place_spot,
+            1000.0 * err, tilt, released ? 1 : 0);
+      }
+      std::printf("fetch summary: %d of %zu ok\n", fetched_ok, plan.boxes.size());
+    }
     if (tree_box >= 0) {
       std::printf("tree: transfer of %s, %zu edges\n", tree_item.c_str(),
                   plan.boxes[static_cast<std::size_t>(tree_box)].transfer.tree.size());
@@ -1142,7 +1248,7 @@ int main(int argc, char** argv) {
         toString(args.timing), toString(args.controller), toString(args.plant), ref.end(),
         motion_time, 1000.0 * max_tool_error, 1000.0 * rms_tool_error, max_error, max_torque_ratio,
         saturated_steps, transfer_contact_steps, arm_contact_steps, 1000.0 * max_place_error);
-    return 0;
+    return kitchen_mode && fetched_ok != static_cast<int>(plan.boxes.size()) ? 3 : 0;
   } catch (const std::exception& e) {
     std::fprintf(stderr, "pick_place_run: %s\n", e.what());
     return 1;

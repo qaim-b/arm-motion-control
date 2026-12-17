@@ -50,7 +50,8 @@ add_library(amc_planning STATIC
   planning/shortcut.cpp
   planning/cartesian_path.cpp
   planning/goal_set.cpp
-  planning/pick_place.cpp)
+  planning/pick_place.cpp
+  planning/fetch.cpp)
 add_library(amc::planning ALIAS amc_planning)
 target_link_libraries(amc_planning PUBLIC amc_collision amc_kinematics amc_sim)
 amc_target_warnings(amc_planning)

@@ -1,0 +1,11 @@
+trials: 40 of 40 fetched (fresh kitchen each, planner seeds 0-4)
+item       ok   time per fetch, median (min-max)   max rest error
+rice       5/5    7.12 s (6.88-7.21)            2.3 mm
+pasta      5/5    7.12 s (6.81-8.08)            2.4 mm
+sugar      5/5    6.92 s (6.68-7.83)            2.6 mm
+crackers   5/5    7.72 s (7.66-8.00)            2.5 mm
+cereal     5/5    6.30 s (6.27-6.33)            2.1 mm
+oats       5/5    6.48 s (6.35-6.57)            2.4 mm
+coffee     5/5    6.69 s (6.61-6.78)            2.2 mm
+tea        5/5    7.01 s (6.64-7.79)            2.3 mm
+sequence rice, tea, cereal: 3 of 3 ok

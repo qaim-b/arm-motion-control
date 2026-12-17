@@ -1,0 +1,28 @@
+config: timing toppra, controller computed-torque, plant realistic, TOPP-RA grid 1000, knot stages 16
+planned 3 items in 0.11 s: 21 segments, 0 deferrals
+timed 17.2 s: approach 2.9 s (3 runs) descend 0.8 s (3 runs) lift 0.8 s (3 runs) transfer 4.7 s (3 runs) place 0.7 s (3 runs) retreat 0.7 s (3 runs) return 2.8 s (3 runs)
+motion 13.295 s, holds 3.900 s, total 17.195 s; timing computed in 0.61 s
+paths: 20 of 21 segments a spline through the planner's waypoints, 1 after subdividing the edges, 0 edge by edge; min clearance of the timed paths 0.0101 m (82433 samples at 1 mm)
+simulated 17.20 s in 17196 steps, wall 1.47 s (11.7x real time)
+max joint tracking error 0.0061 rad, max TCP error 0.0021 m
+RMS joint tracking error 1.963e-03 rad, RMS TCP error 0.00093 m, max TCP error at t = 9.216 s
+max |applied torque|/limit 0.748, max |commanded torque|/limit 0.748, saturated steps 0
+reference peaks / full limits: |qd| [1, 1, 0.859, 1, 1, 0.7802], |qdd| [1, 1.002, 1.002, 1, 1, 1], |tau = RNEA(ref)| [0.2805, 0.6113, 0.2213, 0.2471, 0.1757, 0.09255]
+steps with the arm touching anything but the handled item: 0
+steps with the held item touching anything during transfers: 0
+steps with the held item touching anything during lifts: 21, places: 0
+  lift: cereal - shelf_unit
+  lift: rice - shelf_unit
+  lift: tea - shelf_unit
+max drift of items waiting on the counter: 0.0012 m (tea)
+max item rest error vs planned shelf pose: 0.0023 m (rice)
+  rice             level -1 spot 0  rest error 0.0023 m
+  tea              level -1 spot 1  rest error 0.0022 m
+  cereal           level -1 spot 2  rest error 0.0022 m
+fetch: item=rice ok=1 handover=0 rest_error_mm=2.3 tilt_deg=0.00 released=1
+fetch: item=tea ok=1 handover=1 rest_error_mm=2.2 tilt_deg=0.00 released=1
+fetch: item=cereal ok=1 handover=2 rest_error_mm=2.2 tilt_deg=0.00 released=1
+fetch summary: 3 of 3 ok
+tree: transfer of rice, 151 edges
+wrote /ws/build/arm-motion-control/kitchen/run_kitchen.csv (17197 rows), /ws/build/arm-motion-control/kitchen/computed_torque_kitchen.csv, /ws/build/arm-motion-control/kitchen/extras_kitchen.json, /ws/build/arm-motion-control/kitchen/cell_kitchen.mjb, /ws/build/arm-motion-control/kitchen/scenario_kitchen.json
+summary: timing=toppra controller=computed-torque plant=realistic total_s=17.195 motion_s=13.295 max_tcp_mm=2.13 rms_tcp_mm=0.93 max_joint_rad=0.0061 max_tau_ratio=0.748 saturated_steps=0 held_transfer_contact_steps=0 arm_contact_steps=0 max_rest_error_mm=2.3
