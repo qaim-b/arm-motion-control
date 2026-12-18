@@ -20,7 +20,7 @@
   "producer": "apps/pick_place_run --kitchen standard --fetch rice,tea,cereal --seed 0",
   "model": {
    "file": "cell_kitchen.mjb",
-   "sha256": "275de394bdc674271d9a0eb46b3b05f9fd2cfcdba01b32ddff9c31f5acff7ded"
+   "sha256": "81424aad058c56a205f26efb45fb375122b5d5da53aa049883d9a887221414ae"
   },
   "log": {
    "file": "run_kitchen.csv",
@@ -30,7 +30,7 @@
    "duration": 17.196
   },
   "notes": [
-   "Plan: M3 pick-place sequencer (planning time 0.10 s, 0 deferrals). Kitchen helper: each requested item from its shelf spot to a handover spot on the counter, then back to the start pose.",
+   "Plan: M3 pick-place sequencer (planning time 0.12 s, 0 deferrals). Kitchen helper: each requested item from its shelf spot to a handover spot on the counter, then back to the start pose.",
    "Timing: TOPP-RA (M5), time-optimal from rest to rest on each planned segment, along a C2 cubic spline through its waypoints (grid through the spline's knots). Limits: joint speed [3.14, 3.14, 3.14, 3.14, 3.14, 3.14] rad/s, acceleration [15, 15, 15, 25, 25, 25] rad/s^2, 90% of the motor torque limits, with the held item's mass and inertia as payload. Each spline was re-checked for collision in its segment's scene (1 mm samples) and had to stay as clear as the plan: 20 of 21 segments passed as planned, 1 after subdividing their edges, 0 were timed edge by edge; smallest clearance 10.1 mm. 0.2 s holds around grasp and release.",
    "Control: computed torque (M6), tau = RNEA(q, qd, qdd_ref + wn^2 e + 2 zeta wn ed) in the controller's own M4 model, wn = 80 rad/s, zeta = 1, at 1 kHz. The held item's mass and inertia (from the scenario) are set on that model at the grasp and cleared at release. Suction is a MuJoCo weld switched on and off at the events.",
    "Plant (M6): MuJoCo at 1 kHz with contacts on, joint Coulomb friction [6, 6, 4, 1.5, 1.5, 1.5] N m and damping [2, 2, 2, 0.5, 0.5, 0.5] N m s/rad that the controller does not model, encoder noise 20 urad plus 19-bit quantisation, velocity from a 100 Hz filtered difference, a 1-cycle command delay, torque saturation at the motor limits. Errors are measured against the true state.",
@@ -1518,9 +1518,9 @@
      0.02
     ],
     "rgba": [
-     0.53,
-     0.51,
-     0.48,
+     0.42,
+     0.34,
+     0.26,
      1.0
     ],
     "class": "both",
@@ -1549,9 +1549,9 @@
      0.39
     ],
     "rgba": [
-     0.84,
-     0.8,
-     0.72,
+     0.93,
+     0.91,
+     0.87,
      1.0
     ],
     "class": "both",
@@ -1580,9 +1580,9 @@
      0.04
     ],
     "rgba": [
-     0.24,
+     0.18,
      0.19,
-     0.15,
+     0.18,
      1.0
     ],
     "class": "both",
@@ -1611,8 +1611,8 @@
      0.85
     ],
     "rgba": [
-     0.88,
-     0.87,
+     0.85,
+     0.86,
      0.84,
      1.0
     ],
@@ -1642,9 +1642,9 @@
      0.005
     ],
     "rgba": [
-     0.38,
-     0.43,
-     0.46,
+     0.62,
+     0.63,
+     0.61,
      1.0
     ],
     "class": "both",
@@ -1673,9 +1673,9 @@
      0.075
     ],
     "rgba": [
-     0.38,
-     0.43,
-     0.46,
+     0.62,
+     0.63,
+     0.61,
      1.0
     ],
     "class": "both",
@@ -1704,9 +1704,9 @@
      0.075
     ],
     "rgba": [
-     0.38,
-     0.43,
-     0.46,
+     0.62,
+     0.63,
+     0.61,
      1.0
     ],
     "class": "both",
@@ -1735,9 +1735,9 @@
      0.075
     ],
     "rgba": [
-     0.38,
-     0.43,
-     0.46,
+     0.62,
+     0.63,
+     0.61,
      1.0
     ],
     "class": "both",
@@ -1766,9 +1766,9 @@
      0.075
     ],
     "rgba": [
-     0.38,
-     0.43,
-     0.46,
+     0.62,
+     0.63,
+     0.61,
      1.0
     ],
     "class": "both",
@@ -1797,9 +1797,9 @@
      0.855
     ],
     "rgba": [
-     0.36,
-     0.27,
-     0.21,
+     0.73,
+     0.74,
+     0.72,
      1.0
     ],
     "class": "both",
@@ -1828,9 +1828,9 @@
      0.855
     ],
     "rgba": [
-     0.36,
-     0.27,
-     0.21,
+     0.73,
+     0.74,
+     0.72,
      1.0
     ],
     "class": "both",
@@ -1859,9 +1859,9 @@
      0.855
     ],
     "rgba": [
-     0.36,
-     0.27,
-     0.21,
+     0.73,
+     0.74,
+     0.72,
      1.0
     ],
     "class": "both",
@@ -1890,9 +1890,9 @@
      0.01
     ],
     "rgba": [
-     0.36,
-     0.27,
-     0.21,
+     0.73,
+     0.74,
+     0.72,
      1.0
     ],
     "class": "both",
@@ -1921,9 +1921,9 @@
      0.01
     ],
     "rgba": [
-     0.55,
      0.42,
-     0.31,
+     0.34,
+     0.26,
      1.0
     ],
     "class": "both",
@@ -1952,9 +1952,9 @@
      0.01
     ],
     "rgba": [
-     0.55,
      0.42,
-     0.31,
+     0.34,
+     0.26,
      1.0
     ],
     "class": "both",
@@ -1983,9 +1983,9 @@
      0.05
     ],
     "rgba": [
-     0.36,
-     0.27,
-     0.21,
+     0.73,
+     0.74,
+     0.72,
      1.0
     ],
     "class": "both",

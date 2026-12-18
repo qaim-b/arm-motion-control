@@ -1,9 +1,9 @@
 config: timing toppra, controller computed-torque, plant realistic, TOPP-RA grid 1000, knot stages 16
-planned 3 items in 0.10 s: 21 segments, 0 deferrals
+planned 3 items in 0.12 s: 21 segments, 0 deferrals
 timed 17.2 s: approach 2.9 s (3 runs) descend 0.8 s (3 runs) lift 0.8 s (3 runs) transfer 4.7 s (3 runs) place 0.7 s (3 runs) retreat 0.7 s (3 runs) return 2.8 s (3 runs)
-motion 13.295 s, holds 3.900 s, total 17.195 s; timing computed in 0.83 s
+motion 13.295 s, holds 3.900 s, total 17.195 s; timing computed in 0.71 s
 paths: 20 of 21 segments a spline through the planner's waypoints, 1 after subdividing the edges, 0 edge by edge; min clearance of the timed paths 0.0101 m (82433 samples at 1 mm)
-simulated 17.20 s in 17196 steps, wall 1.85 s (9.3x real time)
+simulated 17.20 s in 17196 steps, wall 1.98 s (8.7x real time)
 max joint tracking error 0.0061 rad, max TCP error 0.0021 m
 RMS joint tracking error 1.963e-03 rad, RMS TCP error 0.00093 m, max TCP error at t = 9.216 s
 max |applied torque|/limit 0.748, max |commanded torque|/limit 0.748, saturated steps 0
