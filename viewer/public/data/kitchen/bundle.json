@@ -1,0 +1,3467 @@
+{
+ "format": "amc-viewer-bundle",
+ "version": 1,
+ "id": "kitchen",
+ "title": "Kitchen helper: rice, tea and cereal fetched to the counter",
+ "description": "The standard kitchen: eight items, each with its own spot on one of the two shelf boards. The arm fetches the rice, the tea and the cereal one after the other, puts each down at the next free handover spot at the front of the counter, and goes back to its start pose. Same planner pieces as the shelf run (RRT-Connect transits, straight descents and lifts, suction grasp), timed by TOPP-RA and tracked by computed torque at 1 kHz on the simulated arm with friction, encoder noise and a 1 ms delay. The tool stays within 2.13 mm of the reference, and every item ends within 2.3 mm of its planned handover pose.",
+ "units": {
+  "length": "m",
+  "time": "s",
+  "angle": "rad"
+ },
+ "up": [
+  0,
+  0,
+  1
+ ],
+ "provenance": {
+  "exporter": "scripts/export_viewer.py 1.0.0",
+  "mujoco": "4.1.0",
+  "producer": "apps/pick_place_run --kitchen standard --fetch rice,tea,cereal --seed 0",
+  "model": {
+   "file": "cell_kitchen.mjb",
+   "sha256": "5b22b6adf67d57dea128055fe2d6919b63dbe828602eaf1cfca9c42e8aec3283"
+  },
+  "log": {
+   "file": "run_kitchen.csv",
+   "sha256": "aff9f6c2a677feb54b37df7743d9fbc1b80b52b5cb715ff208035b99a735bb9b",
+   "rows": 17197,
+   "rateHz": 1000.0,
+   "duration": 17.196
+  },
+  "notes": [
+   "Plan: M3 pick-place sequencer (planning time 0.11 s, 0 deferrals). Kitchen helper: each requested item from its shelf spot to a handover spot on the counter, then back to the start pose.",
+   "Timing: TOPP-RA (M5), time-optimal from rest to rest on each planned segment, along a C2 cubic spline through its waypoints (grid through the spline's knots). Limits: joint speed [3.14, 3.14, 3.14, 3.14, 3.14, 3.14] rad/s, acceleration [15, 15, 15, 25, 25, 25] rad/s^2, 90% of the motor torque limits, with the held item's mass and inertia as payload. Each spline was re-checked for collision in its segment's scene (1 mm samples) and had to stay as clear as the plan: 20 of 21 segments passed as planned, 1 after subdividing their edges, 0 were timed edge by edge; smallest clearance 10.1 mm. 0.2 s holds around grasp and release.",
+   "Control: computed torque (M6), tau = RNEA(q, qd, qdd_ref + wn^2 e + 2 zeta wn ed) in the controller's own M4 model, wn = 80 rad/s, zeta = 1, at 1 kHz. The held item's mass and inertia (from the scenario) are set on that model at the grasp and cleared at release. Suction is a MuJoCo weld switched on and off at the events.",
+   "Plant (M6): MuJoCo at 1 kHz with contacts on, joint Coulomb friction [6, 6, 4, 1.5, 1.5, 1.5] N m and damping [2, 2, 2, 0.5, 0.5, 0.5] N m s/rad that the controller does not model, encoder noise 20 urad plus 19-bit quantisation, velocity from a 100 Hz filtered difference, a 1-cycle command delay, torque saturation at the motor limits. Errors are measured against the true state.",
+   "Measured in the simulation: max TCP tracking error 2.1 mm (RMS 0.93 mm); max joint tracking error 0.0061 rad; max |torque|/limit 0.748; steps with the arm touching anything but the handled item: 0; steps with the held item touching anything during transfers: 0.",
+   "The tree layer shows the transfer of rice (from t = 2.5 s)."
+  ]
+ },
+ "time": {
+  "start": 0.0,
+  "end": 17.196
+ },
+ "buffers": [
+  {
+   "uri": "scene.bin.gz",
+   "byteLength": 1779516,
+   "encoding": "gzip",
+   "gzipLength": 1343182,
+   "sha256": "ed706a15cdd97f79b7037cc392f81ef9be5a4d90aaadf2a035d7c3f28fd226b3"
+  },
+  {
+   "uri": "frames.bin.gz",
+   "byteLength": 450388,
+   "encoding": "gzip",
+   "gzipLength": 265446,
+   "sha256": "95851be52443d4e25a97a8b0312356c098fe327b21340cbd8780f3fea551d1ac"
+  },
+  {
+   "uri": "channels.bin.gz",
+   "byteLength": 385336,
+   "encoding": "gzip",
+   "gzipLength": 326546,
+   "sha256": "fca113b3277524ecf0590f415f6d584e658a2c66029cc592fdb8765bf9b29702"
+  },
+  {
+   "uri": "overlays.bin.gz",
+   "byteLength": 37308,
+   "encoding": "gzip",
+   "gzipLength": 18472,
+   "sha256": "a3f42950514a9d86d98e8bf8e8033a4ee2e6d69746a636f596ce7ec479918fc6"
+  }
+ ],
+ "scene": {
+  "bodies": [
+   {
+    "name": "world",
+    "label": "World",
+    "role": "world",
+    "parent": 0,
+    "pose": [
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "track": -1
+   },
+   {
+    "name": "base",
+    "label": "Base",
+    "role": "robot",
+    "parent": 0,
+    "pose": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "track": -1
+   },
+   {
+    "name": "shoulder_link",
+    "label": "Shoulder",
+    "role": "robot",
+    "parent": 1,
+    "pose": [
+     0.0,
+     0.0,
+     0.163,
+     -0.7071067812590626,
+     0.0,
+     0.0,
+     -0.7071067811140325
+    ],
+    "track": 0
+   },
+   {
+    "name": "upper_arm_link",
+    "label": "Upper arm",
+    "role": "robot",
+    "parent": 2,
+    "pose": [
+     -0.138,
+     2.8304289245717487e-11,
+     0.163,
+     -0.7071067812590626,
+     -7.251504952066057e-11,
+     7.251504952066057e-11,
+     -0.7071067811140324
+    ],
+    "track": 1
+   },
+   {
+    "name": "forearm_link",
+    "label": "Forearm",
+    "role": "robot",
+    "parent": 3,
+    "pose": [
+     -0.007000000000000034,
+     -8.573329125914342e-11,
+     0.5879999999999999,
+     -0.5000000000512759,
+     0.499999999948724,
+     -0.5000000000512759,
+     -0.499999999948724
+    ],
+    "track": 2
+   },
+   {
+    "name": "wrist_1_link",
+    "label": "Wrist 1",
+    "role": "robot",
+    "parent": 4,
+    "pose": [
+     -0.006999999919599379,
+     0.3919999999142666,
+     0.5879999999999999,
+     -0.5000000001025516,
+     0.4999999998974481,
+     -0.4999999999999999,
+     -0.49999999999999983
+    ],
+    "track": 3
+   },
+   {
+    "name": "wrist_2_link",
+    "label": "Wrist 2",
+    "role": "robot",
+    "parent": 5,
+    "pose": [
+     -0.1339999999195993,
+     0.39199999994031476,
+     0.5879999999999999,
+     -0.7071067812590623,
+     0.7071067811140324,
+     -5.551115123125783e-17,
+     1.4503009904132114e-10
+    ],
+    "track": 4
+   },
+   {
+    "name": "wrist_3_link",
+    "label": "Wrist 3",
+    "role": "robot",
+    "parent": 6,
+    "pose": [
+     -0.13399999989908892,
+     0.49199999994031474,
+     0.5880000000205102,
+     -0.7071067812590623,
+     0.7071067811140324,
+     -5.551115123125783e-17,
+     1.4503009904132114e-10
+    ],
+    "track": 5
+   },
+   {
+    "name": "suction_tool",
+    "label": "Suction tool",
+    "role": "robot",
+    "parent": 7,
+    "pose": [
+     -0.13399999987857858,
+     0.49199999996082505,
+     0.48800000002051025,
+     1.025516338515331e-10,
+     -0.9999999999999997,
+     1.0255180576058624e-10,
+     -1.025517272559633e-10
+    ],
+    "track": 6
+   },
+   {
+    "name": "counter",
+    "label": "Counter",
+    "role": "fixture",
+    "parent": 0,
+    "pose": [
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "track": -1
+   },
+   {
+    "name": "wall",
+    "label": "Wall",
+    "role": "fixture",
+    "parent": 0,
+    "pose": [
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "track": -1
+   },
+   {
+    "name": "basket",
+    "label": "Basket",
+    "role": "fixture",
+    "parent": 0,
+    "pose": [
+     1.07,
+     0.36,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "track": -1
+   },
+   {
+    "name": "shelf_unit",
+    "label": "Shelf unit",
+    "role": "fixture",
+    "parent": 0,
+    "pose": [
+     -0.69,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "track": -1
+   },
+   {
+    "name": "rice",
+    "label": "Rice",
+    "role": "item",
+    "parent": 0,
+    "pose": [
+     -0.635,
+     0.225,
+     -0.4395,
+     1.0,
+     0.0,
+     0.0,
+     -3.061616998e-17
+    ],
+    "track": 7,
+    "item": {
+     "mass_kg": 1.01,
+     "mass_source": "scenario file",
+     "size_m": [
+      0.17,
+      0.105,
+      0.06
+     ]
+    }
+   },
+   {
+    "name": "pasta",
+    "label": "Pasta",
+    "role": "item",
+    "parent": 0,
+    "pose": [
+     -0.645,
+     0.075,
+     -0.447,
+     1.0,
+     0.0,
+     0.0,
+     -3.061616998e-17
+    ],
+    "track": 8,
+    "item": {
+     "mass_kg": 0.515,
+     "mass_source": "scenario file",
+     "size_m": [
+      0.19,
+      0.075,
+      0.045
+     ]
+    }
+   },
+   {
+    "name": "sugar",
+    "label": "Sugar",
+    "role": "item",
+    "parent": 0,
+    "pose": [
+     -0.615,
+     -0.075,
+     -0.4145,
+     1.0,
+     0.0,
+     0.0,
+     -3.061616998e-17
+    ],
+    "track": 9,
+    "item": {
+     "mass_kg": 1.005,
+     "mass_source": "scenario file",
+     "size_m": [
+      0.13,
+      0.09,
+      0.11
+     ]
+    }
+   },
+   {
+    "name": "crackers",
+    "label": "Crackers",
+    "role": "item",
+    "parent": 0,
+    "pose": [
+     -0.63,
+     -0.225,
+     -0.3995,
+     1.0,
+     0.0,
+     0.0,
+     -3.061616998e-17
+    ],
+    "track": 10,
+    "item": {
+     "mass_kg": 0.25,
+     "mass_source": "scenario file",
+     "size_m": [
+      0.16,
+      0.06,
+      0.14
+     ]
+    }
+   },
+   {
+    "name": "cereal",
+    "label": "Cereal",
+    "role": "item",
+    "parent": 0,
+    "pose": [
+     -0.635,
+     0.225,
+     0.2455,
+     1.0,
+     0.0,
+     0.0,
+     -3.061616998e-17
+    ],
+    "track": 11,
+    "item": {
+     "mass_kg": 0.525,
+     "mass_source": "scenario file",
+     "size_m": [
+      0.17,
+      0.06,
+      0.25
+     ]
+    }
+   },
+   {
+    "name": "oats",
+    "label": "Oats",
+    "role": "item",
+    "parent": 0,
+    "pose": [
+     -0.62,
+     0.075,
+     0.2155,
+     1.0,
+     0.0,
+     0.0,
+     -3.061616998e-17
+    ],
+    "track": 12,
+    "item": {
+     "mass_kg": 0.525,
+     "mass_source": "scenario file",
+     "size_m": [
+      0.14,
+      0.1,
+      0.19
+     ]
+    }
+   },
+   {
+    "name": "coffee",
+    "label": "Coffee",
+    "role": "item",
+    "parent": 0,
+    "pose": [
+     -0.61,
+     -0.075,
+     0.2105,
+     1.0,
+     0.0,
+     0.0,
+     -3.061616998e-17
+    ],
+    "track": 13,
+    "item": {
+     "mass_kg": 0.385,
+     "mass_source": "scenario file",
+     "size_m": [
+      0.12,
+      0.08,
+      0.18
+     ]
+    }
+   },
+   {
+    "name": "tea",
+    "label": "Tea",
+    "role": "item",
+    "parent": 0,
+    "pose": [
+     -0.615,
+     -0.225,
+     0.158,
+     1.0,
+     0.0,
+     0.0,
+     -3.061616998e-17
+    ],
+    "track": 14,
+    "item": {
+     "mass_kg": 0.15,
+     "mass_source": "scenario file",
+     "size_m": [
+      0.13,
+      0.075,
+      0.075
+     ]
+    }
+   }
+  ],
+  "joints": [
+   {
+    "name": "shoulder_pan_joint",
+    "label": "Shoulder pan",
+    "type": "hinge"
+   },
+   {
+    "name": "shoulder_lift_joint",
+    "label": "Shoulder lift",
+    "type": "hinge"
+   },
+   {
+    "name": "elbow_joint",
+    "label": "Elbow",
+    "type": "hinge"
+   },
+   {
+    "name": "wrist_1_joint",
+    "label": "Wrist 1",
+    "type": "hinge"
+   },
+   {
+    "name": "wrist_2_joint",
+    "label": "Wrist 2",
+    "type": "hinge"
+   },
+   {
+    "name": "wrist_3_joint",
+    "label": "Wrist 3",
+    "type": "hinge"
+   }
+  ],
+  "geoms": [
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 1,
+    "pos": [
+     6.729318621181485e-07,
+     -3.6596373548373673e-07,
+     0.09357351429819695
+    ],
+    "quat": [
+     0.4247922239915872,
+     0.5652842282572151,
+     -0.4247978453353688,
+     0.5652893934246044
+    ],
+    "size": [
+     0.008698514572873949,
+     0.05799508674525579,
+     0.05798762806903641
+    ],
+    "rgba": [
+     0.033,
+     0.033,
+     0.033,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 0
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 1,
+    "pos": [
+     1.503945707798981e-07,
+     5.030274644771805e-07,
+     0.03113409206125086
+    ],
+    "quat": [
+     -0.2274578661895308,
+     0.6695281114902957,
+     0.22744292790193807,
+     0.6695257587129431
+    ],
+    "size": [
+     0.053753761935565005,
+     0.07548711787276317,
+     0.07548669363054075
+    ],
+    "rgba": [
+     0.278,
+     0.278,
+     0.278,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 1
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 2,
+    "pos": [
+     0.0001579198071144923,
+     -0.008422927154951222,
+     0.04825544244212041
+    ],
+    "quat": [
+     0.45741229295210006,
+     0.5398883636786342,
+     -0.6069856345250875,
+     0.3617498977206338
+    ],
+    "size": [
+     0.021337222759358784,
+     0.06109365914100359,
+     0.06940424600666803
+    ],
+    "rgba": [
+     0.49,
+     0.678,
+     0.8,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 2
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 2,
+    "pos": [
+     1.0217402531697843e-06,
+     0.06888462521467517,
+     -0.000503284068890808
+    ],
+    "quat": [
+     0.7045513161309974,
+     0.06002105092554754,
+     0.06001063350225939,
+     0.7045591815103475
+    ],
+    "size": [
+     0.008687692237218003,
+     0.05801955632258403,
+     0.05798807390784754
+    ],
+    "rgba": [
+     0.033,
+     0.033,
+     0.033,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 3
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 2,
+    "pos": [
+     -4.987106654918215e-05,
+     0.0005636150374333556,
+     -0.01875771782384345
+    ],
+    "quat": [
+     0.6390851615889159,
+     0.30097737759067766,
+     0.6553344631656307,
+     0.26743132913502377
+    ],
+    "size": [
+     0.07283592241613421,
+     0.09820385439645196,
+     0.06066802812375767
+    ],
+    "rgba": [
+     0.278,
+     0.278,
+     0.278,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 4
+   },
+   {
+    "name": "",
+    "type": "capsule",
+    "body": 2,
+    "pos": [
+     0.0,
+     0.0,
+     -0.04
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.06,
+     0.06,
+     0.0
+    ],
+    "rgba": [
+     0.5,
+     0.5,
+     0.5,
+     1.0
+    ],
+    "class": "collision",
+    "group": 3,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 3,
+    "pos": [
+     -3.5760986999942557e-06,
+     -0.00019999979744521934,
+     0.2121351784520985
+    ],
+    "quat": [
+     0.9842755040889571,
+     -0.00016280459531084796,
+     2.845862246453105e-05,
+     -0.17664004284193247
+    ],
+    "size": [
+     0.05792814717509358,
+     0.05805266139099875,
+     0.1390572641492361
+    ],
+    "rgba": [
+     0.82,
+     0.82,
+     0.82,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 5
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 3,
+    "pos": [
+     -7.532369564797005e-07,
+     -0.02455902448126744,
+     0.29812745654549255
+    ],
+    "quat": [
+     0.9960792487624223,
+     0.08846508089662905,
+     1.8366790991162255e-05,
+     -0.00024353542301153345
+    ],
+    "size": [
+     0.05801518721978193,
+     0.09260157134845563,
+     0.2491904300911447
+    ],
+    "rgba": [
+     0.033,
+     0.033,
+     0.033,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 6
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 3,
+    "pos": [
+     1.2475330963946302e-05,
+     -0.020613766332852907,
+     0.21354779205990887
+    ],
+    "quat": [
+     0.7064585575383384,
+     0.0033099842566664773,
+     -0.0033342259668105176,
+     0.7077388172357615
+    ],
+    "size": [
+     0.0843135822990357,
+     0.05840828682976745,
+     0.27260754653109665
+    ],
+    "rgba": [
+     0.278,
+     0.278,
+     0.278,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 7
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 3,
+    "pos": [
+     -1.6738822332805943e-05,
+     0.04530972332900902,
+     0.21224046110461658
+    ],
+    "quat": [
+     0.7069376172326716,
+     0.00011442554455714088,
+     -0.00012226721667299247,
+     0.7072758848560556
+    ],
+    "size": [
+     0.036834828948884527,
+     0.06011245348335062,
+     0.27283014075752837
+    ],
+    "rgba": [
+     0.49,
+     0.678,
+     0.8,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 8
+   },
+   {
+    "name": "",
+    "type": "capsule",
+    "body": 3,
+    "pos": [
+     0.0,
+     -0.04,
+     0.0
+    ],
+    "quat": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.06,
+     0.06,
+     0.0
+    ],
+    "rgba": [
+     0.5,
+     0.5,
+     0.5,
+     1.0
+    ],
+    "class": "collision",
+    "group": 3,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "",
+    "type": "capsule",
+    "body": 3,
+    "pos": [
+     0.0,
+     0.0,
+     0.2
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.05,
+     0.2,
+     0.0
+    ],
+    "rgba": [
+     0.5,
+     0.5,
+     0.5,
+     1.0
+    ],
+    "class": "collision",
+    "group": 3,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 4,
+    "pos": [
+     2.6207363383002557e-05,
+     -0.03986927887408664,
+     0.39588938552993114
+    ],
+    "quat": [
+     0.7046946476341628,
+     -0.05718502410401225,
+     0.1611442913186375,
+     0.6885984635398209
+    ],
+    "size": [
+     0.02192778131193179,
+     0.039499314804346874,
+     0.043106555739528554
+    ],
+    "rgba": [
+     0.49,
+     0.678,
+     0.8,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 9
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 4,
+    "pos": [
+     -2.3636867243387616e-05,
+     -0.0004340913719860277,
+     0.204343083020783
+    ],
+    "quat": [
+     0.7858980279889812,
+     0.00030249769226334136,
+     -0.0001129363188269356,
+     0.6183560344522933
+    ],
+    "size": [
+     0.047908517797608165,
+     0.04793848362078186,
+     0.13476906303036748
+    ],
+    "rgba": [
+     0.82,
+     0.82,
+     0.82,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 10
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 4,
+    "pos": [
+     -9.66138589916062e-06,
+     0.016976509028764613,
+     0.25503902118262084
+    ],
+    "quat": [
+     0.9973225432823116,
+     -0.0730861685385928,
+     0.00014621560127763618,
+     0.002476943731294722
+    ],
+    "size": [
+     0.048024800608062565,
+     0.06743996514895237,
+     0.19940558648280046
+    ],
+    "rgba": [
+     0.033,
+     0.033,
+     0.033,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 11
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 4,
+    "pos": [
+     2.975142777834475e-06,
+     0.01196066834502387,
+     0.163616824759711
+    ],
+    "quat": [
+     0.7067976200998364,
+     -0.007178142665528075,
+     0.007193660642338153,
+     0.7073428092061479
+    ],
+    "size": [
+     0.05821124313901896,
+     0.05806407066688865,
+     0.26624897376356654
+    ],
+    "rgba": [
+     0.278,
+     0.278,
+     0.278,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 12
+   },
+   {
+    "name": "",
+    "type": "capsule",
+    "body": 4,
+    "pos": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "quat": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.055,
+     0.06,
+     0.0
+    ],
+    "rgba": [
+     0.5,
+     0.5,
+     0.5,
+     1.0
+    ],
+    "class": "collision",
+    "group": 3,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "",
+    "type": "capsule",
+    "body": 4,
+    "pos": [
+     0.0,
+     0.0,
+     0.2
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.038,
+     0.19,
+     0.0
+    ],
+    "rgba": [
+     0.5,
+     0.5,
+     0.5,
+     1.0
+    ],
+    "class": "collision",
+    "group": 3,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 5,
+    "pos": [
+     -2.324752008885248e-05,
+     0.12628514044400524,
+     0.04897505972393637
+    ],
+    "quat": [
+     -0.14090724973977742,
+     0.6929777298871705,
+     0.14077960708108583,
+     0.6928983439735552
+    ],
+    "size": [
+     0.004619818403426376,
+     0.037520300939288716,
+     0.03752984353890274
+    ],
+    "rgba": [
+     0.033,
+     0.033,
+     0.033,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 13
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 5,
+    "pos": [
+     -3.6644583695254237e-05,
+     0.13040179162514767,
+     -0.039703488567445454
+    ],
+    "quat": [
+     0.3947796699519464,
+     0.586822898926133,
+     -0.5545021904004324,
+     0.438537590554888
+    ],
+    "size": [
+     0.02192608075082817,
+     0.03940043348501515,
+     0.04321562382857427
+    ],
+    "rgba": [
+     0.49,
+     0.678,
+     0.8,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 14
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 5,
+    "pos": [
+     -2.0990614937820244e-06,
+     0.11289621711604998,
+     0.012388333942626797
+    ],
+    "quat": [
+     0.34823856861861563,
+     0.615089580847849,
+     -0.6155129988075977,
+     0.3486236583448638
+    ],
+    "size": [
+     0.05181102596161155,
+     0.037869143055104186,
+     0.07677606579938251
+    ],
+    "rgba": [
+     0.278,
+     0.278,
+     0.278,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 15
+   },
+   {
+    "name": "",
+    "type": "capsule",
+    "body": 5,
+    "pos": [
+     0.0,
+     0.05,
+     0.0
+    ],
+    "quat": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.04,
+     0.07,
+     0.0
+    ],
+    "rgba": [
+     0.5,
+     0.5,
+     0.5,
+     1.0
+    ],
+    "class": "collision",
+    "group": 3,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 6,
+    "pos": [
+     -3.8001937811610543e-06,
+     0.04853645611151084,
+     0.09943580433195488
+    ],
+    "quat": [
+     0.7043314411097797,
+     0.06266839431971788,
+     0.06266853557476365,
+     0.7043170792097303
+    ],
+    "size": [
+     0.004612289373462369,
+     0.037496448535308056,
+     0.0374966957434094
+    ],
+    "rgba": [
+     0.033,
+     0.033,
+     0.033,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 16
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 6,
+    "pos": [
+     3.169640163593594e-05,
+     -0.040206055715980675,
+     0.10359119935436584
+    ],
+    "quat": [
+     0.7035030213844489,
+     -0.0700230108138166,
+     0.14760870156120887,
+     0.6916588379272943
+    ],
+    "size": [
+     0.021851727091864,
+     0.03942526438345557,
+     0.043175929979712174
+    ],
+    "rgba": [
+     0.49,
+     0.678,
+     0.8,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 17
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 6,
+    "pos": [
+     9.000191078913615e-07,
+     0.016056655860314212,
+     0.09663180277604577
+    ],
+    "quat": [
+     0.27613705855704046,
+     0.6509364336722869,
+     -0.650858317537117,
+     0.2764299815545111
+    ],
+    "size": [
+     0.0479124742181012,
+     0.037871574896631864,
+     0.06891537429076885
+    ],
+    "rgba": [
+     0.278,
+     0.278,
+     0.278,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 18
+   },
+   {
+    "name": "",
+    "type": "capsule",
+    "body": 6,
+    "pos": [
+     0.0,
+     0.0,
+     0.04
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.04,
+     0.06,
+     0.0
+    ],
+    "rgba": [
+     0.5,
+     0.5,
+     0.5,
+     1.0
+    ],
+    "class": "collision",
+    "group": 3,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "",
+    "type": "capsule",
+    "body": 6,
+    "pos": [
+     0.0,
+     0.02,
+     0.1
+    ],
+    "quat": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.04,
+     0.04,
+     0.0
+    ],
+    "rgba": [
+     0.5,
+     0.5,
+     0.5,
+     1.0
+    ],
+    "class": "collision",
+    "group": 3,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "",
+    "type": "mesh",
+    "body": 7,
+    "pos": [
+     1.3730314416336136e-05,
+     0.07930911124904105,
+     -0.0005378684357207328
+    ],
+    "quat": [
+     0.702955718288607,
+     0.07806375542901213,
+     0.08144252603001674,
+     0.7022296085807826
+    ],
+    "size": [
+     0.026344491625435326,
+     0.037575633044326574,
+     0.04329703229350967
+    ],
+    "rgba": [
+     0.82,
+     0.82,
+     0.82,
+     1.0
+    ],
+    "class": "visual",
+    "group": 2,
+    "specular": 0.5,
+    "shininess": 0.25,
+    "mesh": 19
+   },
+   {
+    "name": "",
+    "type": "cylinder",
+    "body": 7,
+    "pos": [
+     0.0,
+     0.08,
+     0.0
+    ],
+    "quat": [
+     0.7071067811865475,
+     0.7071067811865475,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.04,
+     0.02,
+     0.0
+    ],
+    "rgba": [
+     0.5,
+     0.5,
+     0.5,
+     1.0
+    ],
+    "class": "collision",
+    "group": 3,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "tool_shaft",
+    "type": "cylinder",
+    "body": 8,
+    "pos": [
+     0.0,
+     0.0,
+     0.05
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.03,
+     0.05,
+     0.0
+    ],
+    "rgba": [
+     0.55,
+     0.57,
+     0.6,
+     1.0
+    ],
+    "class": "both",
+    "group": 1,
+    "specular": 0.6,
+    "shininess": 0.4
+   },
+   {
+    "name": "suction_cup",
+    "type": "cylinder",
+    "body": 8,
+    "pos": [
+     0.0,
+     0.0,
+     0.11
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.026,
+     0.01,
+     0.0
+    ],
+    "rgba": [
+     0.08,
+     0.08,
+     0.08,
+     1.0
+    ],
+    "class": "both",
+    "group": 1,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "counter_top",
+    "type": "box",
+    "body": 9,
+    "pos": [
+     0.55,
+     0.17,
+     -0.02
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.7,
+     0.45,
+     0.02
+    ],
+    "rgba": [
+     0.69,
+     0.57,
+     0.43,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "counter_cabinet",
+    "type": "box",
+    "body": 9,
+    "pos": [
+     0.56,
+     0.19,
+     -0.43
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.69,
+     0.43,
+     0.39
+    ],
+    "rgba": [
+     0.42,
+     0.5,
+     0.49,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "counter_plinth",
+    "type": "box",
+    "body": 9,
+    "pos": [
+     0.56,
+     0.22,
+     -0.86
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.69,
+     0.4,
+     0.04
+    ],
+    "rgba": [
+     0.2,
+     0.22,
+     0.23,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "wall_back",
+    "type": "box",
+    "body": 10,
+    "pos": [
+     0.15,
+     0.65,
+     -0.05
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     1.15,
+     0.03,
+     0.85
+    ],
+    "rgba": [
+     0.86,
+     0.84,
+     0.79,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "basket_floor",
+    "type": "box",
+    "body": 11,
+    "pos": [
+     0.0,
+     0.0,
+     0.005
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.17,
+     0.12,
+     0.005
+    ],
+    "rgba": [
+     0.36,
+     0.46,
+     0.42,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "basket_side_0",
+    "type": "box",
+    "body": 11,
+    "pos": [
+     0.0,
+     -0.114,
+     0.08
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.17,
+     0.006,
+     0.075
+    ],
+    "rgba": [
+     0.36,
+     0.46,
+     0.42,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "basket_side_1",
+    "type": "box",
+    "body": 11,
+    "pos": [
+     0.0,
+     0.114,
+     0.08
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.17,
+     0.006,
+     0.075
+    ],
+    "rgba": [
+     0.36,
+     0.46,
+     0.42,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "basket_end_0",
+    "type": "box",
+    "body": 11,
+    "pos": [
+     -0.164,
+     0.0,
+     0.08
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.006,
+     0.12,
+     0.075
+    ],
+    "rgba": [
+     0.36,
+     0.46,
+     0.42,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "basket_end_1",
+    "type": "box",
+    "body": 11,
+    "pos": [
+     0.164,
+     0.0,
+     0.08
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.006,
+     0.12,
+     0.075
+    ],
+    "rgba": [
+     0.36,
+     0.46,
+     0.42,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "shelf_back",
+    "type": "box",
+    "body": 12,
+    "pos": [
+     -0.16,
+     0.0,
+     -0.045
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.01,
+     0.47,
+     0.855
+    ],
+    "rgba": [
+     0.6,
+     0.5,
+     0.38,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "shelf_side_0",
+    "type": "box",
+    "body": 12,
+    "pos": [
+     0.0,
+     -0.46,
+     -0.045
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.17,
+     0.01,
+     0.855
+    ],
+    "rgba": [
+     0.6,
+     0.5,
+     0.38,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "shelf_side_1",
+    "type": "box",
+    "body": 12,
+    "pos": [
+     0.0,
+     0.46,
+     -0.045
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.17,
+     0.01,
+     0.855
+    ],
+    "rgba": [
+     0.6,
+     0.5,
+     0.38,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "shelf_top",
+    "type": "box",
+    "body": 12,
+    "pos": [
+     0.0,
+     0.0,
+     0.8
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.17,
+     0.47,
+     0.01
+    ],
+    "rgba": [
+     0.6,
+     0.5,
+     0.38,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "shelf_board_mid",
+    "type": "box",
+    "body": 12,
+    "pos": [
+     0.01,
+     0.0,
+     0.11
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.16,
+     0.45,
+     0.01
+    ],
+    "rgba": [
+     0.76,
+     0.66,
+     0.52,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "shelf_board_low",
+    "type": "box",
+    "body": 12,
+    "pos": [
+     0.01,
+     0.0,
+     -0.48
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.16,
+     0.45,
+     0.01
+    ],
+    "rgba": [
+     0.76,
+     0.66,
+     0.52,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "shelf_base",
+    "type": "box",
+    "body": 12,
+    "pos": [
+     0.01,
+     0.0,
+     -0.85
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.16,
+     0.45,
+     0.05
+    ],
+    "rgba": [
+     0.6,
+     0.5,
+     0.38,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "rice_geom",
+    "type": "box",
+    "body": 13,
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.085,
+     0.0525,
+     0.03
+    ],
+    "rgba": [
+     0.91,
+     0.87,
+     0.75,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "pasta_geom",
+    "type": "box",
+    "body": 14,
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.095,
+     0.0375,
+     0.0225
+    ],
+    "rgba": [
+     0.27,
+     0.39,
+     0.6,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "sugar_geom",
+    "type": "box",
+    "body": 15,
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.065,
+     0.045,
+     0.055
+    ],
+    "rgba": [
+     0.84,
+     0.74,
+     0.7,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "crackers_geom",
+    "type": "box",
+    "body": 16,
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.08,
+     0.03,
+     0.07
+    ],
+    "rgba": [
+     0.84,
+     0.7,
+     0.34,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "cereal_geom",
+    "type": "box",
+    "body": 17,
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.085,
+     0.03,
+     0.125
+    ],
+    "rgba": [
+     0.71,
+     0.33,
+     0.27,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "oats_geom",
+    "type": "box",
+    "body": 18,
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.07,
+     0.05,
+     0.095
+    ],
+    "rgba": [
+     0.72,
+     0.6,
+     0.42,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "coffee_geom",
+    "type": "box",
+    "body": 19,
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.06,
+     0.04,
+     0.09
+    ],
+    "rgba": [
+     0.36,
+     0.27,
+     0.22,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   },
+   {
+    "name": "tea_geom",
+    "type": "box",
+    "body": 20,
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "quat": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "size": [
+     0.065,
+     0.0375,
+     0.0375
+    ],
+    "rgba": [
+     0.42,
+     0.56,
+     0.4,
+     1.0
+    ],
+    "class": "both",
+    "group": 0,
+    "specular": 0.5,
+    "shininess": 0.5
+   }
+  ],
+  "meshes": [
+   {
+    "name": "base_0",
+    "vertexCount": 2617,
+    "triangleCount": 2240,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 0,
+     "count": 2617,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.00869851466268301,
+      -0.057995088398456573,
+      -0.057987626641988754
+     ],
+     "max": [
+      0.005526113323867321,
+      0.057952817529439926,
+      0.0579775907099247
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 15704,
+     "count": 2617,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 26172,
+     "count": 6720,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "base_1",
+    "vertexCount": 2409,
+    "triangleCount": 2598,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 39612,
+     "count": 2409,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.03113570623099804,
+      -0.07548519223928452,
+      -0.0754866972565651
+     ],
+     "max": [
+      0.05375376343727112,
+      0.07548711448907852,
+      0.07548561692237854
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 54068,
+     "count": 2409,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 63704,
+     "count": 7794,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "shoulder_0",
+    "vertexCount": 8678,
+    "triangleCount": 11435,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 79292,
+     "count": 8678,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.021337222307920456,
+      -0.05940971150994301,
+      -0.0694042444229126
+     ],
+     "max": [
+      0.021014804020524025,
+      0.061093658208847046,
+      0.06152547150850296
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 131360,
+     "count": 8678,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 166072,
+     "count": 34305,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "shoulder_1",
+    "vertexCount": 2480,
+    "triangleCount": 2268,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 234684,
+     "count": 2480,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.008687692694365978,
+      -0.05798713117837906,
+      -0.05798602104187012
+     ],
+     "max": [
+      0.005515723489224911,
+      0.05801955610513687,
+      0.05798807367682457
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 249564,
+     "count": 2480,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 259484,
+     "count": 6804,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "shoulder_2",
+    "vertexCount": 7531,
+    "triangleCount": 9587,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 273092,
+     "count": 7531,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.06405290961265564,
+      -0.0728454515337944,
+      -0.06066802889108658
+     ],
+     "max": [
+      0.07283592224121094,
+      0.09820385277271271,
+      0.05979778990149498
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 318280,
+     "count": 7531,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 348404,
+     "count": 28761,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "upperarm_0",
+    "vertexCount": 564,
+    "triangleCount": 620,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 405928,
+     "count": 564,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.05788516625761986,
+      -0.05793982744216919,
+      -0.13905726373195648
+     ],
+     "max": [
+      0.05792814865708351,
+      0.0580526627600193,
+      0.13877688348293304
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 409312,
+     "count": 564,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 411568,
+     "count": 1860,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "upperarm_1",
+    "vertexCount": 4737,
+    "triangleCount": 4255,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 415288,
+     "count": 4737,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.058015186339616776,
+      -0.07501372694969177,
+      -0.24919043481349945
+     ],
+     "max": [
+      0.05801019072532654,
+      0.09260157495737076,
+      0.1907111406326294
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 443712,
+     "count": 4737,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 462660,
+     "count": 12765,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "upperarm_2",
+    "vertexCount": 13713,
+    "triangleCount": 14489,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 488192,
+     "count": 13713,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.04555142670869827,
+      -0.058408286422491074,
+      -0.2726075351238251
+     ],
+     "max": [
+      0.08431357890367508,
+      0.058234456926584244,
+      0.2693367600440979
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 570472,
+     "count": 13713,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 625324,
+     "count": 43467,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "upperarm_3",
+    "vertexCount": 17395,
+    "triangleCount": 20756,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 712260,
+     "count": 17395,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.036834828555583954,
+      -0.06011245399713516,
+      -0.27283012866973877
+     ],
+     "max": [
+      0.026571810245513916,
+      0.06008627265691757,
+      0.2723628282546997
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 816632,
+     "count": 17395,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 886212,
+     "count": 62268,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "forearm_0",
+    "vertexCount": 4949,
+    "triangleCount": 6540,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1010748,
+     "count": 4949,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.021927781403064728,
+      -0.03933511674404144,
+      -0.04226141422986984
+     ],
+     "max": [
+      0.02058413438498974,
+      0.03949931636452675,
+      0.0431065559387207
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1040444,
+     "count": 4949,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1060240,
+     "count": 19620,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "forearm_1",
+    "vertexCount": 282,
+    "triangleCount": 321,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1099480,
+     "count": 282,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.047908518463373184,
+      -0.04793848469853401,
+      -0.1278819590806961
+     ],
+     "max": [
+      0.04779631271958351,
+      0.0478438101708889,
+      0.13476906716823578
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1101172,
+     "count": 282,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1102300,
+     "count": 963,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "forearm_2",
+    "vertexCount": 4250,
+    "triangleCount": 3696,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1104228,
+     "count": 4250,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.04791780188679695,
+      -0.067439965903759,
+      -0.19940558075904846
+     ],
+     "max": [
+      0.048024799674749374,
+      0.05818348750472069,
+      0.1775691956281662
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1129728,
+     "count": 4250,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1146728,
+     "count": 11088,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "forearm_3",
+    "vertexCount": 4655,
+    "triangleCount": 4499,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1168904,
+     "count": 4655,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.05821124464273453,
+      -0.05806406959891319,
+      -0.22114188969135284
+     ],
+     "max": [
+      0.04573221504688263,
+      0.057758230715990067,
+      0.2662489712238312
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1196836,
+     "count": 4655,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1215456,
+     "count": 13497,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "wrist1_0",
+    "vertexCount": 1243,
+    "triangleCount": 1149,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1242452,
+     "count": 1243,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.0029459544457495213,
+      -0.03749559447169304,
+      -0.03748199716210365
+     ],
+     "max": [
+      0.004619818180799484,
+      0.03752030059695244,
+      0.0375298447906971
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1249912,
+     "count": 1243,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1254884,
+     "count": 3447,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "wrist1_1",
+    "vertexCount": 6593,
+    "triangleCount": 9513,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1261780,
+     "count": 6593,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.02192608080804348,
+      -0.039400432258844376,
+      -0.04321562498807907
+     ],
+     "max": [
+      0.02061222307384014,
+      0.03929191455245018,
+      0.0422821119427681
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1301340,
+     "count": 6593,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1327712,
+     "count": 28539,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "wrist1_2",
+    "vertexCount": 5585,
+    "triangleCount": 6626,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1384792,
+     "count": 5585,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.04581475630402565,
+      -0.03781486675143242,
+      -0.06086694076657295
+     ],
+     "max": [
+      0.05181102454662323,
+      0.03786914423108101,
+      0.07677606493234634
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1418304,
+     "count": 5585,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1440644,
+     "count": 19878,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "wrist2_0",
+    "vertexCount": 3955,
+    "triangleCount": 3451,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1480400,
+     "count": 3955,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.002949025947600603,
+      -0.03749644756317139,
+      -0.03749397024512291
+     ],
+     "max": [
+      0.004612289369106293,
+      0.03748893737792969,
+      0.037496697157621384
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1504132,
+     "count": 3955,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1519952,
+     "count": 10353,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "wrist2_1",
+    "vertexCount": 5558,
+    "triangleCount": 8310,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1540660,
+     "count": 5558,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.02185172773897648,
+      -0.03931520879268646,
+      -0.04229645058512688
+     ],
+     "max": [
+      0.02068651095032692,
+      0.03942526504397392,
+      0.04317592829465866
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1574008,
+     "count": 5558,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1596240,
+     "count": 24930,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "wrist2_2",
+    "vertexCount": 6524,
+    "triangleCount": 8519,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1646100,
+     "count": 6524,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.04539825767278671,
+      -0.03786716237664223,
+      -0.049164995551109314
+     ],
+     "max": [
+      0.04791247472167015,
+      0.037871573120355606,
+      0.06891537457704544
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1685244,
+     "count": 6524,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1711340,
+     "count": 25557,
+     "type": "u16",
+     "components": 1
+    }
+   },
+   {
+    "name": "wrist3",
+    "vertexCount": 1159,
+    "triangleCount": 911,
+    "positions": {
+     "buffer": "scene.bin.gz",
+     "offset": 1762456,
+     "count": 1159,
+     "type": "u16",
+     "components": 3,
+     "min": [
+      -0.02634449116885662,
+      -0.03757563233375549,
+      -0.03759773448109627
+     ],
+     "max": [
+      0.01973814144730568,
+      0.037575267255306244,
+      0.04329703375697136
+     ],
+     "encoding": "unorm16-bounds"
+    },
+    "normals": {
+     "buffer": "scene.bin.gz",
+     "offset": 1769412,
+     "count": 1159,
+     "type": "i16",
+     "components": 2,
+     "encoding": "oct-snorm16"
+    },
+    "indices": {
+     "buffer": "scene.bin.gz",
+     "offset": 1774048,
+     "count": 2733,
+     "type": "u16",
+     "components": 1
+    }
+   }
+  ],
+  "ground": {
+   "z": -0.9,
+   "geom": "floor"
+  },
+  "bounds": {
+   "min": [
+    -1.0,
+    -0.47,
+    -0.9
+   ],
+   "max": [
+    1.3,
+    0.68,
+    0.93994
+   ]
+  }
+ },
+ "frames": {
+  "count": 1033,
+  "nominalRateHz": 60.0,
+  "time": {
+   "buffer": "frames.bin.gz",
+   "offset": 0,
+   "count": 1033,
+   "type": "f32",
+   "components": 1
+  },
+  "bodies": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "poses": {
+   "buffer": "frames.bin.gz",
+   "offset": 4132,
+   "count": 1033,
+   "type": "f32",
+   "components": 105
+  },
+  "source": "MuJoCo mj_kinematics on logged qpos, nearest log row to a 60 Hz grid",
+  "tool": {
+   "buffer": "frames.bin.gz",
+   "offset": 437992,
+   "count": 1033,
+   "type": "f32",
+   "components": 3
+  },
+  "toolSite": "tcp"
+ },
+ "channels": [
+  {
+   "id": "q",
+   "label": "Joint position",
+   "unit": "rad",
+   "quantity": "position",
+   "source": "logged qpos (1000 Hz)",
+   "rateHz": 200.0,
+   "time": {
+    "buffer": "channels.bin.gz",
+    "offset": 0,
+    "count": 3441,
+    "type": "f32",
+    "components": 1
+   },
+   "values": {
+    "buffer": "channels.bin.gz",
+    "offset": 13764,
+    "count": 3441,
+    "type": "f32",
+    "components": 6
+   },
+   "limits": {
+    "lower": [
+     -6.28319,
+     -6.28319,
+     -3.1415,
+     -6.28319,
+     -6.28319,
+     -6.28319
+    ],
+    "upper": [
+     6.28319,
+     6.28319,
+     3.1415,
+     6.28319,
+     6.28319,
+     6.28319
+    ],
+    "source": "model: jnt_range"
+   },
+   "peaks": {
+    "absMax": [
+     4.00100628,
+     3.418550754,
+     2.259418757,
+     2.837884521,
+     1.573739223,
+     1.075647233
+    ],
+    "tAbsMax": [
+     15.213,
+     7.97,
+     4.965,
+     7.366,
+     12.943,
+     10.47
+    ]
+   }
+  },
+  {
+   "id": "qd",
+   "label": "Joint velocity",
+   "unit": "rad/s",
+   "quantity": "velocity",
+   "source": "central difference of logged qpos (1000 Hz)",
+   "rateHz": 200.0,
+   "time": {
+    "buffer": "channels.bin.gz",
+    "offset": 96348,
+    "count": 3441,
+    "type": "f32",
+    "components": 1
+   },
+   "values": {
+    "buffer": "channels.bin.gz",
+    "offset": 110112,
+    "count": 3441,
+    "type": "f32",
+    "components": 6
+   },
+   "limits": {
+    "lower": [
+     -3.1415927,
+     -3.1415927,
+     -3.1415927,
+     -3.1415927,
+     -3.1415927,
+     -3.1415927
+    ],
+    "upper": [
+     3.1415927,
+     3.1415927,
+     3.1415927,
+     3.1415927,
+     3.1415927,
+     3.1415927
+    ],
+    "source": "UR5e joint speed limit, 180 deg/s on every joint (trajectory::KinematicLimits::ur5e)"
+   },
+   "peaks": {
+    "absMax": [
+     3.1518461999989222,
+     3.1517558499999905,
+     2.693473999999074,
+     3.151065500000341,
+     3.1573250000003363,
+     2.4247520500013224
+    ],
+    "tAbsMax": [
+     13.201,
+     0.979,
+     11.64,
+     2.767,
+     6.286,
+     8.458
+    ]
+   }
+  },
+  {
+   "id": "tau",
+   "label": "Joint torque",
+   "unit": "N·m",
+   "quantity": "torque",
+   "source": "computed_torque_kitchen.csv (1000 Hz)",
+   "rateHz": 200.0,
+   "time": {
+    "buffer": "channels.bin.gz",
+    "offset": 192696,
+    "count": 3440,
+    "type": "f32",
+    "components": 1
+   },
+   "values": {
+    "buffer": "channels.bin.gz",
+    "offset": 206456,
+    "count": 3440,
+    "type": "f32",
+    "components": 6
+   },
+   "limits": {
+    "lower": [
+     -150.0,
+     -150.0,
+     -150.0,
+     -28.0,
+     -28.0,
+     -28.0
+    ],
+    "upper": [
+     150.0,
+     150.0,
+     150.0,
+     28.0,
+     28.0,
+     28.0
+    ],
+    "source": "model: actuator forcerange, else ctrlrange x gear"
+   },
+   "peaks": {
+    "absMax": [
+     66.62352,
+     112.1727,
+     42.19954,
+     9.229284,
+     7.639891,
+     5.248126
+    ],
+    "tAbsMax": [
+     2.602,
+     2.313,
+     0.504,
+     2.655,
+     8.642,
+     8.421
+    ]
+   }
+  },
+  {
+   "id": "e",
+   "label": "Tracking error",
+   "unit": "rad",
+   "quantity": "error",
+   "source": "computed_torque_kitchen.csv (1000 Hz)",
+   "rateHz": 200.0,
+   "time": {
+    "buffer": "channels.bin.gz",
+    "offset": 289016,
+    "count": 3440,
+    "type": "f32",
+    "components": 1
+   },
+   "values": {
+    "buffer": "channels.bin.gz",
+    "offset": 302776,
+    "count": 3440,
+    "type": "f32",
+    "components": 6
+   },
+   "limits": null,
+   "peaks": {
+    "absMax": [
+     0.004065643,
+     0.002859583,
+     0.006143448,
+     0.005136549,
+     0.004972039,
+     0.004594197
+    ],
+    "tAbsMax": [
+     14.117,
+     11.715,
+     11.708,
+     0.762,
+     7.173,
+     8.509
+    ]
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 2.068,
+   "kind": "grasp",
+   "label": "Grasp",
+   "item": "rice"
+  },
+  {
+   "t": 2.5130842,
+   "kind": "note",
+   "label": "Transfer with the RRT-Connect tree shown",
+   "item": "rice",
+   "t_end": 4.331582
+  },
+  {
+   "t": 4.764,
+   "kind": "release",
+   "label": "Release",
+   "item": "rice"
+  },
+  {
+   "t": 7.769,
+   "kind": "grasp",
+   "label": "Grasp",
+   "item": "tea"
+  },
+  {
+   "t": 10.07,
+   "kind": "release",
+   "label": "Release",
+   "item": "tea"
+  },
+  {
+   "t": 12.389,
+   "kind": "grasp",
+   "label": "Grasp",
+   "item": "cereal"
+  },
+  {
+   "t": 14.752,
+   "kind": "release",
+   "label": "Release",
+   "item": "cereal"
+  }
+ ],
+ "annotations": [
+  {
+   "label": "Max TCP tracking error",
+   "value": 0.0021253296,
+   "unit": "m"
+  },
+  {
+   "label": "RMS TCP tracking error",
+   "value": 0.00093237097,
+   "unit": "m"
+  },
+  {
+   "label": "Max item rest error vs plan",
+   "value": 0.0022626355,
+   "unit": "m"
+  }
+ ],
+ "targets": [
+  {
+   "kind": "pick",
+   "label": "Rice pick",
+   "pose": [
+    -0.635,
+    0.225,
+    -0.4095,
+    1.8521206e-16,
+    0.70710678,
+    0.70710678,
+    7.6850683e-17
+   ]
+  },
+  {
+   "kind": "place",
+   "label": "Rice at handover spot 0",
+   "pose": [
+    0.42,
+    -0.16,
+    0.062,
+    4.8103775e-17,
+    0.70710678,
+    -0.70710678,
+    -8.2129304e-17
+   ]
+  },
+  {
+   "kind": "pick",
+   "label": "Tea pick",
+   "pose": [
+    -0.615,
+    -0.225,
+    0.1955,
+    -2.3113044e-17,
+    0.70710678,
+    0.70710678,
+    -2.3225343e-16
+   ]
+  },
+  {
+   "kind": "place",
+   "label": "Tea at handover spot 1",
+   "pose": [
+    0.58,
+    -0.16,
+    0.077,
+    -2.8520966e-16,
+    -1.8041124e-16,
+    1.0,
+    1.7538251e-16
+   ]
+  },
+  {
+   "kind": "pick",
+   "label": "Cereal pick",
+   "pose": [
+    -0.635,
+    0.225,
+    0.3705,
+    2.7425573e-16,
+    0.70710678,
+    0.70710678,
+    9.1929105e-17
+   ]
+  },
+  {
+   "kind": "place",
+   "label": "Cereal at handover spot 2",
+   "pose": [
+    0.28,
+    -0.12,
+    0.252,
+    -1.5689112e-16,
+    -1.9428903e-16,
+    1.0,
+    1.8068668e-16
+   ]
+  }
+ ],
+ "overlays": {
+  "tree": {
+   "segments": {
+    "buffer": "overlays.bin.gz",
+    "offset": 0,
+    "count": 1896,
+    "type": "f32",
+    "components": 3
+   },
+   "tree": {
+    "buffer": "overlays.bin.gz",
+    "offset": 22752,
+    "count": 948,
+    "type": "u8",
+    "components": 1
+   },
+   "edgeCount": 151,
+   "source": "RRT-Connect, transfer of rice to shelf level -1, sequencer seed 0, 168 nodes in both trees, 274 iterations"
+  },
+  "path": {
+   "points": {
+    "buffer": "overlays.bin.gz",
+    "offset": 23700,
+    "count": 782,
+    "type": "f32",
+    "components": 3
+   },
+   "waypoints": {
+    "buffer": "overlays.bin.gz",
+    "offset": 33084,
+    "count": 352,
+    "type": "f32",
+    "components": 3
+   },
+   "source": "planFetch, standard kitchen: 21 segments; transits by RRT-Connect then shortcuts, descents, lifts and retreats as straight tool lines"
+  }
+ }
+}

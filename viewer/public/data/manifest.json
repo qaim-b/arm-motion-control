@@ -3,6 +3,14 @@
  "version": 1,
  "scenarios": [
   {
+   "id": "kitchen",
+   "title": "Kitchen helper: rice, tea and cereal fetched to the counter",
+   "description": "The standard kitchen: eight items, each with its own spot on one of the two shelf boards. The arm fetches the rice, the tea and the cereal one after the other, puts each down at the next free handover spot at the front of the counter, and goes back to its start pose. Same planner pieces as the shelf run (RRT-Connect transits, straight descents and lifts, suction grasp), timed by TOPP-RA and tracked by computed torque at 1 kHz on the simulated arm with friction, encoder noise and a 1 ms delay. The tool stays within 2.13 mm of the reference, and every item ends within 2.3 mm of its planned handover pose.",
+   "bundle": "kitchen/bundle.json",
+   "duration": 17.196,
+   "gzipBytes": 1964468
+  },
+  {
    "id": "seed0",
    "title": "Groceries onto the shelves, seed 0 (TOPP-RA, computed torque)",
    "description": "Kitchen scene, seed 0: eight grocery items go from the counter onto the two shelf levels, planned by the M3 sequencer (RRT-Connect transits, straight descents and lifts, suction grasp). The tree layer shows the planner's search for the rice bag's transfer into the low shelf, under the middle board. Each planned segment is timed by TOPP-RA (M5): time-optimal along a spline through its waypoints, within the UR5e joint speed limit (180 deg/s), acceleration limits of 15 rad/s² (shoulder, elbow) and 25 rad/s² (wrists) chosen for this project, and 90% of the motor torque limits, with the held item as payload. Computed-torque control (M6) tracks it at 1 kHz on a simulated arm with joint friction, encoder noise and a 1 ms command delay that the controller does not model: the tool stays within 1.88 mm of the reference (0.88 mm RMS), and no held item touches anything during the transfers from the counter to the shelves.",

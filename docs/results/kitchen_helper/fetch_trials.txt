@@ -1,5 +1,5 @@
 # pick_place_run --kitchen standard --fetch ITEM --seed S (fresh kitchen per trial)
-# 2026-12-17T23:49:49Z, commit 5a2a2da
+# 2026-12-18T00:40:45Z, commit 07d00da
 seed=0 fetch: item=rice ok=1 handover=0 rest_error_mm=2.3 tilt_deg=0.00 released=1 timing=toppra controller=computed-torque plant=realistic total_s=7.118 motion_s=4.818 max_tcp_mm=1.56 rms_tcp_mm=0.85 max_joint_rad=0.0051 max_tau_ratio=0.748 saturated_steps=0 held_transfer_contact_steps=0 arm_contact_steps=0 max_rest_error_mm=2.3
 seed=1 fetch: item=rice ok=1 handover=0 rest_error_mm=2.3 tilt_deg=0.00 released=1 timing=toppra controller=computed-torque plant=realistic total_s=6.910 motion_s=4.610 max_tcp_mm=1.46 rms_tcp_mm=0.77 max_joint_rad=0.0052 max_tau_ratio=0.750 saturated_steps=0 held_transfer_contact_steps=0 arm_contact_steps=0 max_rest_error_mm=2.3
 seed=2 fetch: item=rice ok=1 handover=0 rest_error_mm=2.2 tilt_deg=0.00 released=1 timing=toppra controller=computed-torque plant=realistic total_s=7.168 motion_s=4.868 max_tcp_mm=1.56 rms_tcp_mm=0.82 max_joint_rad=0.0051 max_tau_ratio=0.839 saturated_steps=0 held_transfer_contact_steps=0 arm_contact_steps=0 max_rest_error_mm=2.2
