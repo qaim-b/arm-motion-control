@@ -48,14 +48,24 @@ export const MODE_WORD: Record<Mode, string> = {
   problem: 'Needs help',
 };
 
-/** Where an item is, from its streamed pose. The shelf unit's front edge is at world x = -0.52
- *  and the counter starts at x = -0.15 (models/cell.xml), so x > -0.3 is on the counter. */
-export type Place = 'shelf' | 'counter' | 'unknown';
+/** Where an item is, from its streamed pose (x, y, z) and the tool point. The shelf unit's front
+ *  edge is at world x = -0.52 and the counter starts at x = -0.15 (models/cell.xml), so an item
+ *  is on the counter when x > -0.3, it is low (the counter top is z = 0 and a lying item's
+ *  centre is under 0.05 m above it) and the suction cup is not on it. An item on the cup over
+ *  the counter, after a STOP for example, is 'carried', not on the counter. */
+export type Place = 'shelf' | 'counter' | 'carried' | 'unknown';
 export const COUNTER_MIN_X = -0.3;
+export const COUNTER_MAX_Z = 0.1;
+export const ON_CUP_DISTANCE = 0.12;
 
-export function placeOf(x: number | undefined): Place {
-  if (x === undefined || !Number.isFinite(x)) return 'unknown';
-  return x > COUNTER_MIN_X ? 'counter' : 'shelf';
+export function placeOf(p: readonly number[] | undefined, tool?: readonly number[]): Place {
+  if (!p || p.length < 3 || !p.slice(0, 3).every(Number.isFinite)) return 'unknown';
+  if (p[0] <= COUNTER_MIN_X) return 'shelf';
+  if (tool && tool.length >= 3) {
+    const d = Math.hypot(tool[0] - p[0], tool[1] - p[1], tool[2] - p[2]);
+    if (d < ON_CUP_DISTANCE) return 'carried';
+  }
+  return p[2] < COUNTER_MAX_Z ? 'counter' : 'carried';
 }
 
 /** At rest: every joint slower than 0.01 rad/s (the bridge's own reset rule). */

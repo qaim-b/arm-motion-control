@@ -55,11 +55,17 @@ describe('phone logic', () => {
     expect(refusalText('whatever', 'Rice')).toMatch(/went wrong/);
   });
 
-  it('tells the shelf from the counter by x', () => {
-    expect(placeOf(-0.6)).toBe('shelf'); // in the shelf unit
-    expect(placeOf(0.42)).toBe('counter'); // a handover spot
+  it('tells the shelf, the counter and the cup apart', () => {
+    const home = [0.0, -0.2, 0.6];
+    expect(placeOf([-0.6, 0.07, -0.42], home)).toBe('shelf'); // on the low board
+    expect(placeOf([0.42, -0.16, 0.03], home)).toBe('counter'); // at a handover spot
+    expect(placeOf([0.42, -0.16, 0.03])).toBe('counter'); // no tool streamed
+    // On the cup over the counter (after a STOP): not on the counter, high or low.
+    expect(placeOf([0.24, 0.3, 0.29], [0.24, 0.3, 0.33])).toBe('carried');
+    expect(placeOf([0.42, -0.16, 0.05], [0.42, -0.16, 0.09])).toBe('carried');
+    expect(placeOf([0.24, 0.3, 0.29])).toBe('carried');
     expect(placeOf(undefined)).toBe('unknown');
-    expect(placeOf(Number.NaN)).toBe('unknown');
+    expect(placeOf([Number.NaN, 0, 0])).toBe('unknown');
   });
 
   it('calls the arm at rest only when every joint is slower than 0.01 rad/s', () => {

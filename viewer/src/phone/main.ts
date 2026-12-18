@@ -174,7 +174,7 @@ function onMessage(m: LiveServerMessage): void {
     case 'state': {
       for (let i = 0; i < poseIndex.length; i++) {
         const k = poseIndex[i];
-        places[i] = k >= 0 ? placeOf(m.poses[7 * k]) : 'unknown';
+        places[i] = k >= 0 ? placeOf(m.poses.slice(7 * k, 7 * k + 3), m.tool) : 'unknown';
       }
       const rest = atRest(m.ch?.qd);
       const qdMax = m.ch?.qd ? Math.max(...m.ch.qd.map(Math.abs)) : null;
