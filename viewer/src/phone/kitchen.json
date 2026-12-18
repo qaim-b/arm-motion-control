@@ -1,0 +1,47 @@
+{
+ "name": "standard kitchen",
+ "source": "models/kitchen/standard.kitchen",
+ "times_source": "",
+ "items": [
+  {
+   "name": "rice",
+   "label": "Rice",
+   "typical_s": null
+  },
+  {
+   "name": "pasta",
+   "label": "Pasta",
+   "typical_s": null
+  },
+  {
+   "name": "sugar",
+   "label": "Sugar",
+   "typical_s": null
+  },
+  {
+   "name": "crackers",
+   "label": "Crackers",
+   "typical_s": null
+  },
+  {
+   "name": "cereal",
+   "label": "Cereal",
+   "typical_s": null
+  },
+  {
+   "name": "oats",
+   "label": "Oats",
+   "typical_s": null
+  },
+  {
+   "name": "coffee",
+   "label": "Coffee",
+   "typical_s": null
+  },
+  {
+   "name": "tea",
+   "label": "Tea",
+   "typical_s": null
+  }
+ ]
+}
