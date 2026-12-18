@@ -1,18 +1,22 @@
-/* The robot's front screen. Plain and high contrast: near-black on off-white, one red for STOP.
-   Sized for a phone held at arm's length: 390 px wide and up, touch targets 72 px and more. */
+/* The robot's front screen: a calm kitchen appliance on an overcast day. One shared palette
+   (docs/notes/kitchen-helper.md):
+     Stone #E7E2D8 page, Sand #D6CBB8 buttons, Fog #C5C8C3 quiet surfaces, Taupe #8C8275 borders
+     only (never text), Walnut #5B4636 quiet text, Ink #2A2622 body text, Slate #3E5566 the one
+     accent, Oxblood #9E2B25 STOP and errors only. Low saturation everywhere except STOP.
+   Ink on Stone 11.6:1, Ink on Sand 9.4:1, Ink on Fog 8.9:1, white on Oxblood 7.4:1, white on
+   Slate 7.8:1. No gradients. Sized for a phone at arm's length: 390 px wide and up, touch
+   targets 72 px and more. */
 
 :root {
-  --bg: #f3f3f1;
-  --card: #ffffff;
-  --ink: #141619;
-  --ink-2: #464b52;
-  --rule: #2b2f34;
-  --off: #e3e3df;
-  --off-ink: #5f646b;
-  --blue: #1a56c4;
-  --red: #c8102e;
-  --red-dark: #9e0b23;
-  --amber: #8a5a00;
+  --stone: #e7e2d8;
+  --sand: #d6cbb8;
+  --fog: #c5c8c3;
+  --taupe: #8c8275;
+  --walnut: #5b4636;
+  --ink: #2a2622;
+  --slate: #3e5566;
+  --oxblood: #9e2b25;
+  --oxblood-deep: #7a201c; /* the STOP button's pressed state and lower edge */
   color-scheme: light;
 }
 
@@ -23,7 +27,7 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--stone);
   color: var(--ink);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
@@ -50,7 +54,7 @@ body {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--off-ink);
+  background: var(--taupe);
   flex: none;
 }
 
@@ -64,19 +68,19 @@ body[data-mode='idle'] .dot {
   background: var(--ink);
 }
 body[data-mode='moving'] .dot {
-  background: var(--blue);
+  background: var(--slate);
   animation: pulse 1s ease-in-out infinite;
 }
 body[data-mode='stopped'] .dot,
 body[data-mode='stopped'] .word {
-  background: var(--red);
+  background: var(--oxblood);
 }
 body[data-mode='stopped'] .word {
   background: none;
-  color: var(--red);
+  color: var(--oxblood);
 }
 body[data-mode='problem'] .dot {
-  background: var(--amber);
+  background: var(--walnut);
 }
 
 @keyframes pulse {
@@ -114,9 +118,9 @@ button {
 
 .item {
   min-height: 88px;
-  border: 2px solid var(--rule);
+  border: 2px solid var(--walnut);
   border-radius: 14px;
-  background: var(--card);
+  background: var(--sand);
   color: var(--ink);
   display: flex;
   flex-direction: column;
@@ -134,30 +138,31 @@ button {
 
 .item .where {
   font-size: 16px;
-  color: var(--ink-2);
+  color: var(--ink);
   min-height: 1.2em;
 }
 
 .item:active:not(:disabled) {
-  background: var(--off);
+  background: var(--fog);
 }
 
 .item:disabled {
   cursor: default;
-  background: var(--off);
-  border-color: var(--off);
-  color: var(--off-ink);
+  background: var(--fog);
+  border-color: var(--taupe);
+  border-style: dashed;
+  color: var(--ink);
 }
 
 .item:disabled .where {
-  color: var(--off-ink);
+  color: var(--ink);
 }
 
 .item.busy {
-  border-color: var(--blue);
-  background: var(--card);
+  border-color: var(--slate);
+  background: var(--sand);
   color: var(--ink);
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--slate);
   outline-offset: -1px;
 }
 
@@ -165,7 +170,7 @@ button {
   min-height: 72px;
   border: none;
   border-radius: 14px;
-  background: var(--ink);
+  background: var(--slate);
   color: #fff;
   font-size: 24px;
   font-weight: 700;
@@ -177,8 +182,8 @@ button {
   right: 0;
   bottom: 0;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  background: var(--bg);
-  border-top: 1px solid #d4d4cf;
+  background: var(--fog);
+  border-top: 1px solid var(--taupe);
   display: flex;
   justify-content: center;
 }
@@ -189,21 +194,21 @@ button {
   height: 104px;
   border: none;
   border-radius: 16px;
-  background: var(--red);
+  background: var(--oxblood);
   color: #fff;
   font-size: 44px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  box-shadow: inset 0 -6px 0 var(--red-dark);
+  box-shadow: inset 0 -6px 0 var(--oxblood-deep);
 }
 
 .stop.pressed,
 .stop:active {
-  background: var(--red-dark);
+  background: var(--oxblood-deep);
   box-shadow: none;
 }
 
 button:focus-visible {
-  outline: 4px solid var(--blue);
+  outline: 4px solid var(--slate);
   outline-offset: 3px;
 }

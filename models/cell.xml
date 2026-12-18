@@ -54,13 +54,15 @@
       rgb2="0.58 0.56 0.52" markrgb="0.5 0.48 0.45" width="300" height="300"/>
     <material name="floor_mat" texture="floor_tex" texuniform="true" texrepeat="3 3"
       reflectance="0.05"/>
-    <material name="worktop_mat" rgba="0.69 0.57 0.43 1"/>
-    <material name="cabinet_mat" rgba="0.42 0.5 0.49 1"/>
-    <material name="plinth_mat" rgba="0.2 0.22 0.23 1"/>
-    <material name="wall_mat" rgba="0.86 0.84 0.79 1"/>
-    <material name="shelf_mat" rgba="0.76 0.66 0.52 1"/>
-    <material name="shelf_frame_mat" rgba="0.6 0.5 0.38 1"/>
-    <material name="basket_mat" rgba="0.36 0.46 0.42 1"/>
+    <!-- Materials in the shared palette: a stone worktop, Sand cabinets, walnut shelves, a
+         plain wall and a slate-grey basket. Low saturation; the items carry the colour. -->
+    <material name="worktop_mat" rgba="0.53 0.51 0.48 1"/>
+    <material name="cabinet_mat" rgba="0.84 0.8 0.72 1"/>
+    <material name="plinth_mat" rgba="0.24 0.19 0.15 1"/>
+    <material name="wall_mat" rgba="0.88 0.87 0.84 1"/>
+    <material name="shelf_mat" rgba="0.55 0.42 0.31 1"/>
+    <material name="shelf_frame_mat" rgba="0.36 0.27 0.21 1"/>
+    <material name="basket_mat" rgba="0.38 0.43 0.46 1"/>
   </asset>
 
   <worldbody>

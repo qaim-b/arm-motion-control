@@ -29,20 +29,21 @@ class SeededRandom {
 };
 
 // Sizes are as the item stands (z = height); masses are the filled package. Colours are muted
-// versions of typical packaging, so the scene reads well next to the grey arm.
+// versions of typical packaging (low saturation, no primaries), so the scene reads well next to
+// the grey arm, the walnut shelves and the stone worktop.
 const std::array<GroceryKind, 12> kCatalogue{{
-    {"cereal_box", Vector3(0.17, 0.06, 0.25), 0.45, 0.60, {0.71F, 0.33F, 0.27F}},
+    {"cereal_box", Vector3(0.17, 0.06, 0.25), 0.45, 0.60, {0.62F, 0.38F, 0.32F}},
     {"milk_carton", Vector3(0.07, 0.07, 0.20), 1.03, 1.07, {0.83F, 0.87F, 0.89F}},
-    {"juice_carton", Vector3(0.09, 0.06, 0.19), 1.02, 1.07, {0.86F, 0.58F, 0.27F}},
-    {"tea_box", Vector3(0.13, 0.075, 0.075), 0.10, 0.20, {0.42F, 0.56F, 0.40F}},
-    {"pasta_box", Vector3(0.19, 0.075, 0.045), 0.50, 0.53, {0.27F, 0.39F, 0.60F}},
+    {"juice_carton", Vector3(0.09, 0.06, 0.19), 1.02, 1.07, {0.78F, 0.62F, 0.40F}},
+    {"tea_box", Vector3(0.13, 0.075, 0.075), 0.10, 0.20, {0.50F, 0.56F, 0.46F}},
+    {"pasta_box", Vector3(0.19, 0.075, 0.045), 0.50, 0.53, {0.37F, 0.43F, 0.49F}},
     {"rice_bag", Vector3(0.17, 0.105, 0.06), 0.98, 1.04, {0.91F, 0.87F, 0.75F}},
     {"flour_bag", Vector3(0.16, 0.10, 0.07), 0.98, 1.04, {0.80F, 0.70F, 0.54F}},
     {"sugar_box", Vector3(0.13, 0.09, 0.11), 0.98, 1.03, {0.84F, 0.74F, 0.70F}},
     {"coffee_bag", Vector3(0.12, 0.08, 0.18), 0.25, 0.52, {0.36F, 0.27F, 0.22F}},
-    {"cracker_box", Vector3(0.16, 0.06, 0.14), 0.20, 0.30, {0.84F, 0.70F, 0.34F}},
+    {"cracker_box", Vector3(0.16, 0.06, 0.14), 0.20, 0.30, {0.80F, 0.70F, 0.46F}},
     {"porridge_oats", Vector3(0.14, 0.10, 0.19), 0.50, 0.55, {0.72F, 0.60F, 0.42F}},
-    {"cookie_box", Vector3(0.18, 0.08, 0.05), 0.25, 0.35, {0.48F, 0.38F, 0.54F}},
+    {"cookie_box", Vector3(0.18, 0.08, 0.05), 0.25, 0.35, {0.52F, 0.46F, 0.50F}},
 }};
 
 constexpr double kSizeJitter = 0.06;  // +-6 % per edge
