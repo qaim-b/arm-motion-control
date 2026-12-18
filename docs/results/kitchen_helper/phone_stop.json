@@ -1,0 +1,173 @@
+{
+ "summary": {
+  "when": "2026-12-18T00:37:57.212Z",
+  "page": "http://127.0.0.1:5173/phone.html?live=ws://localhost:8765",
+  "trials": 6,
+  "unclean_restarts": 0,
+  "stopped_every_time": true,
+  "press_to_ack_ms": {
+   "median": 15.100000000093132,
+   "max": 17.299999999813735
+  },
+  "server_estop_to_rest_ms": {
+   "median": 72.00000000000001,
+   "max": 83
+  },
+  "press_to_rest_seen_on_phone_ms": {
+   "median": 85.29999999981374,
+   "max": 101.60000000009313
+  },
+  "max_joint_speed_at_estop_rad_s": 3.14089831598181,
+  "hold_after_rest": {
+   "checked_s": 1,
+   "max_drift_rad": 0.0001356430180901036,
+   "max_qd_rad_s": 0.00993069807480344
+  }
+ },
+ "results": [
+  {
+   "trial": 0,
+   "item": "rice",
+   "stop_after_motion_s": 1,
+   "phone_qd_max_at_press": 1.539448,
+   "press_to_ack_ms": 15.5,
+   "press_to_rest_seen_ms": 70.3000000002794,
+   "stream_event_to_rest_s": 0.06539899999999932,
+   "server_log": {
+    "cycle_estop": 5199,
+    "event": "EStopPressed",
+    "max_qd_at_estop": 0.7084710812101976,
+    "realtime_estop_ns": 1797554172821630000,
+    "cycle_rest": 5250,
+    "brake_s": 0.051000000000000004,
+    "travel_rad": 0.009288006296653273,
+    "max_qd_at_rest": 0.009786243896801852,
+    "hold_s": 1,
+    "hold_max_qd": 0.009786243896801852,
+    "hold_drift_rad": 0.0001056780352203246
+   },
+   "phone_line_when_stopped": "Stopped while getting the rice. Press Start again when it is safe.",
+   "ready_after_start_again": true
+  },
+  {
+   "trial": 1,
+   "item": "rice",
+   "stop_after_motion_s": 1.6,
+   "phone_qd_max_at_press": 0.201599,
+   "press_to_ack_ms": 14.899999999906868,
+   "press_to_rest_seen_ms": 88.20000000018626,
+   "stream_event_to_rest_s": 0.08338000000000001,
+   "server_log": {
+    "cycle_estop": 6277,
+    "event": "EStopPressed",
+    "max_qd_at_estop": 1.0274200919633034,
+    "realtime_estop_ns": 1797554192656538000,
+    "cycle_rest": 6349,
+    "brake_s": 0.07200000000000001,
+    "travel_rad": 0.006828741157559506,
+    "max_qd_at_rest": 0.009821620999820441,
+    "hold_s": 1,
+    "hold_max_qd": 0.009821620999820441,
+    "hold_drift_rad": 0.0001356430180901036
+   },
+   "phone_line_when_stopped": "Stopped while getting the rice. Press Start again when it is safe.",
+   "ready_after_start_again": true
+  },
+  {
+   "trial": 2,
+   "item": "rice",
+   "stop_after_motion_s": 2.2,
+   "phone_qd_max_at_press": 1.957155,
+   "press_to_ack_ms": 14.799999999813735,
+   "press_to_rest_seen_ms": 85.29999999981374,
+   "stream_event_to_rest_s": 0.08414400000000022,
+   "server_log": {
+    "cycle_estop": 6357,
+    "event": "EStopPressed",
+    "max_qd_at_estop": 3.1344456455108975,
+    "realtime_estop_ns": 1797554212521215200,
+    "cycle_rest": 6435,
+    "brake_s": 0.078,
+    "travel_rad": 0.06265949254037784,
+    "max_qd_at_rest": 0.00993069807480344,
+    "hold_s": 1,
+    "hold_max_qd": 0.00993069807480344,
+    "hold_drift_rad": 0.00008559351121251169
+   },
+   "phone_line_when_stopped": "Stopped while getting the rice. Press Start again when it is safe.",
+   "ready_after_start_again": true
+  },
+  {
+   "trial": 3,
+   "item": "rice",
+   "stop_after_motion_s": 2.8,
+   "phone_qd_max_at_press": 2.333883,
+   "press_to_ack_ms": 15.100000000093132,
+   "press_to_rest_seen_ms": 85.60000000009313,
+   "stream_event_to_rest_s": 0.08082400000000067,
+   "server_log": {
+    "cycle_estop": 7451,
+    "event": "EStopPressed",
+    "max_qd_at_estop": 2.01339644686178,
+    "realtime_estop_ns": 1797554232604699100,
+    "cycle_rest": 7526,
+    "brake_s": 0.07500000000000001,
+    "travel_rad": 0.03543324115323743,
+    "max_qd_at_rest": 0.00941810905827065,
+    "hold_s": 1,
+    "hold_max_qd": 0.00941810905827065,
+    "hold_drift_rad": 0.00007749885679730895
+   },
+   "phone_line_when_stopped": "Stopped while getting the rice. Press Start again when it is safe.",
+   "ready_after_start_again": true
+  },
+  {
+   "trial": 4,
+   "item": "rice",
+   "stop_after_motion_s": 3.4,
+   "phone_qd_max_at_press": 3.137407,
+   "press_to_ack_ms": 16.200000000186265,
+   "press_to_rest_seen_ms": 101.60000000009313,
+   "stream_event_to_rest_s": 0.09916999999999998,
+   "server_log": {
+    "cycle_estop": 7890,
+    "event": "EStopPressed",
+    "max_qd_at_estop": 3.14089831598181,
+    "realtime_estop_ns": 1797554253535913700,
+    "cycle_rest": 7973,
+    "brake_s": 0.083,
+    "travel_rad": 0.07387598636946979,
+    "max_qd_at_rest": 0.009214269046623765,
+    "hold_s": 1,
+    "hold_max_qd": 0.009214269046623765,
+    "hold_drift_rad": 0.00004416165577181275
+   },
+   "phone_line_when_stopped": "Stopped while getting the rice. Press Start again when it is safe.",
+   "ready_after_start_again": true
+  },
+  {
+   "trial": 5,
+   "item": "rice",
+   "stop_after_motion_s": 4,
+   "phone_qd_max_at_press": 1.978683,
+   "press_to_ack_ms": 17.299999999813735,
+   "press_to_rest_seen_ms": 53.10000000009313,
+   "stream_event_to_rest_s": 0.0489120000000014,
+   "server_log": {
+    "cycle_estop": 8515,
+    "event": "EStopPressed",
+    "max_qd_at_estop": 0.3971029324036526,
+    "realtime_estop_ns": 1797554274800980500,
+    "cycle_rest": 8550,
+    "brake_s": 0.035,
+    "travel_rad": 0.0011434290671374914,
+    "max_qd_at_rest": 0.009363064635192224,
+    "hold_s": 1,
+    "hold_max_qd": 0.009363064635192224,
+    "hold_drift_rad": 0.00009804382140421453
+   },
+   "phone_line_when_stopped": "Stopped while getting the rice. Press Start again when it is safe.",
+   "ready_after_start_again": true
+  }
+ ]
+}

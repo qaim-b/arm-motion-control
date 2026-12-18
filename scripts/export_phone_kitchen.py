@@ -49,7 +49,7 @@ def main():
             if r.get("trial") == "single" and r.get("fetched") and rep.get("job_s"):
                 times.setdefault(r["item"], []).append(rep["job_s"])
         n = sum(len(v) for v in times.values())
-        times_source = (f"median job time of {n} fetches over the controller API "
+        times_source = (f"median job time per item, from {n} fetches over the controller API "
                         f"(robot-control-server {head.get('rcs_commit', '?')}, "
                         f"bench/kitchen/run_fetch_e2e.py, {head.get('started', '?')})")
     out = {

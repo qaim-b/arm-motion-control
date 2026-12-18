@@ -50,13 +50,24 @@ async function freshKitchen() {
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const results = [];
+let unclean_restarts = 0;
 for (let n = 0; n < TRIALS; n++) {
   const delay = DELAYS[n % DELAYS.length];
-  await freshKitchen();
-  const page = await ctx.newPage();
-  await page.goto(PAGE);
+  // A restart on Docker Desktop sometimes comes up faulted (the server starts before the plant's
+  // image is live, or an overrun storm): count it and restart again.
+  let page;
+  for (let attempt = 1; ; attempt++) {
+    await freshKitchen();
+    page = await ctx.newPage();
+    await page.goto(PAGE);
+    const ok = await page.waitForFunction(() => document.body.dataset.mode === 'idle' && !document.querySelector(`button[data-item="rice"]`).disabled, null, { timeout: 30000 }).then(() => true, () => false);
+    if (ok) break;
+    unclean_restarts++;
+    console.log(`trial ${n}: restart ${attempt} not ready (mode ${await page.evaluate(() => document.body.dataset.mode)})`);
+    await page.close();
+    if (attempt >= 4) throw new Error('kitchen never came up ready');
+  }
   const log = () => page.evaluate(() => window.__phoneLog);
-  await page.waitForFunction(() => document.body.dataset.mode === 'idle' && !document.querySelector(`button[data-item="rice"]`).disabled, null, { timeout: 30000 });
   await sleep(1000);
   await page.tap(`button[data-item="${ITEM}"]`);
   await page.waitForFunction(() => window.__phoneLog.some((e) => e.k === 'rest' && e.rest === false), null, { timeout: 15000 });
@@ -122,6 +133,7 @@ const summary = {
   when: new Date().toISOString(),
   page: PAGE,
   trials: results.length,
+  unclean_restarts,
   stopped_every_time: results.every((r) => r.press_to_rest_seen_ms !== null && r.server_log && r.server_log.brake_s !== undefined),
   press_to_ack_ms: { median: med(results.map((r) => r.press_to_ack_ms)), max: max(results.map((r) => r.press_to_ack_ms)) },
   server_estop_to_rest_ms: { median: med(results.map((r) => r.server_log?.brake_s * 1000)), max: max(results.map((r) => r.server_log?.brake_s * 1000)) },

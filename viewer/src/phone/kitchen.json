@@ -1,47 +1,47 @@
 {
  "name": "standard kitchen",
  "source": "models/kitchen/standard.kitchen",
- "times_source": "",
+ "times_source": "median job time per item, from 16 fetches over the controller API (robot-control-server 6e91b42, bench/kitchen/run_fetch_e2e.py, 2026-12-18T00:22:38Z)",
  "items": [
   {
    "name": "rice",
    "label": "Rice",
-   "typical_s": null
+   "typical_s": 5.67
   },
   {
    "name": "pasta",
    "label": "Pasta",
-   "typical_s": null
+   "typical_s": 5.38
   },
   {
    "name": "sugar",
    "label": "Sugar",
-   "typical_s": null
+   "typical_s": 5.2
   },
   {
    "name": "crackers",
    "label": "Crackers",
-   "typical_s": null
+   "typical_s": 6.52
   },
   {
    "name": "cereal",
    "label": "Cereal",
-   "typical_s": null
+   "typical_s": 4.8
   },
   {
    "name": "oats",
    "label": "Oats",
-   "typical_s": null
+   "typical_s": 4.99
   },
   {
    "name": "coffee",
    "label": "Coffee",
-   "typical_s": null
+   "typical_s": 5.27
   },
   {
    "name": "tea",
    "label": "Tea",
-   "typical_s": null
+   "typical_s": 5.14
   }
  ]
 }
