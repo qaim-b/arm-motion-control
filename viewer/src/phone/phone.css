@@ -1,11 +1,12 @@
 /* The robot's front screen: a calm kitchen appliance on an overcast day. One shared palette
    (docs/notes/kitchen-helper.md):
-     Stone #E7E2D8 page, Sand #D6CBB8 buttons, Fog #C5C8C3 quiet surfaces, Taupe #8C8275 borders
-     only (never text), Walnut #5B4636 quiet text, Ink #2A2622 body text, Slate #3E5566 the one
-     accent, Oxblood #9E2B25 STOP and errors only. Low saturation everywhere except STOP.
-   Ink on Stone 11.6:1, Ink on Sand 9.4:1, Ink on Fog 8.9:1, white on Oxblood 7.4:1, white on
-   Slate 7.8:1. No gradients. Sized for a phone at arm's length: 390 px wide and up, touch
-   targets 72 px and more. */
+     Stone #E7E2D8 page, Sand #D6CBB8 buttons, Fog #C5C8C3 quiet surfaces, Taupe #8C8275
+     borders only (never text), Walnut #5B4636 quiet text, Ink #2A2622 body text, Slate #3E5566
+     the one accent, Stop red #E00000 for STOP and the stopped and problem states only.
+     Low saturation everywhere except STOP.
+   Ink on Stone 11.6:1, Ink on Sand 9.4:1, Ink on Fog 8.9:1, white on Slate 7.8:1, white on
+   Stop red 5.0:1 (44 px bold), Stop red on Stone 3.9:1 (34 px bold word only). No gradients.
+   Sized for a phone at arm's length: 390 px wide and up, touch targets 72 px and more. */
 
 :root {
   --stone: #e7e2d8;
@@ -15,8 +16,8 @@
   --walnut: #5b4636;
   --ink: #2a2622;
   --slate: #3e5566;
-  --oxblood: #9e2b25;
-  --oxblood-deep: #7a201c; /* the STOP button's pressed state and lower edge */
+  --stop: #e00000;
+  --stop-pressed: #b80000; /* the STOP button while pressed */
   color-scheme: light;
 }
 
@@ -73,14 +74,14 @@ body[data-mode='moving'] .dot {
 }
 body[data-mode='stopped'] .dot,
 body[data-mode='stopped'] .word {
-  background: var(--oxblood);
+  background: var(--stop);
 }
 body[data-mode='stopped'] .word {
   background: none;
-  color: var(--oxblood);
+  color: var(--stop);
 }
 body[data-mode='problem'] .dot {
-  background: var(--walnut);
+  background: var(--stop);
 }
 
 @keyframes pulse {
@@ -194,17 +195,16 @@ button {
   height: 104px;
   border: none;
   border-radius: 16px;
-  background: var(--oxblood);
+  background: var(--stop);
   color: #fff;
   font-size: 44px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  box-shadow: inset 0 -6px 0 var(--oxblood-deep);
 }
 
 .stop.pressed,
 .stop:active {
-  background: var(--oxblood-deep);
+  background: var(--stop-pressed);
   box-shadow: none;
 }
 
