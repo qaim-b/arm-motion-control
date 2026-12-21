@@ -11,7 +11,7 @@
   robot. The shelf unit is the obstacle the planner works around: two shelf boards, side panels,
   a back panel and a top.
 
-  Shelf heights (see docs/notes/kitchen-scene.md for the reasoning). The suction tool reaches
+  Shelf heights. The suction tool reaches
   every item from above, and with the tool pointing down the wrist sits 0.22 m above the cup, so
   a shelf needs about item height + 0.40 m of free height above it (approach, wrist, margin):
     shelf_board_low  top z = -0.47, 0.57 m below the board above: items up to 0.17 m;

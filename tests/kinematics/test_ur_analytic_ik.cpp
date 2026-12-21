@@ -80,7 +80,7 @@ TEST_F(UrAnalyticIkTest, GeometryCloseToPublishedUr5eDh) {
   EXPECT_NEAR(g.d6, 0.0996, 1e-3);
 }
 
-// PLAN.md M1: 10,000 random non-singular configurations; every solution maps back within 1e-6,
+// M1 acceptance: 10,000 random non-singular configurations; every solution maps back within 1e-6,
 // the original configuration is among the solutions >= 99.9% of the time.
 TEST_F(UrAnalyticIkTest, Acceptance_RoundTripAndOriginalRecovered) {
   const testing::AnalyticIkCheck check = testing::checkAnalyticIk(*robot_, *ik_, 10000, 3);

@@ -77,8 +77,8 @@ class SplinePath final : public JointPath {
   /// steps over it, never sees the peak, and the timing exceeds the acceleration and torque
   /// limits there. Why several stages per interval: across such a short, sharply curved
   /// interval q' also turns, and the limits are imposed only at stage ends. The measurements
-  /// behind the default of 16 are in docs/notes/M7-kitchen-run.md (docs/results/kitchen/
-  /// m7_knot_grid.txt; test: ToppraTest.KnotGridKeepsTheLimitsWhereWaypointsAreClose).
+  /// behind the default of 16 are in docs/results/kitchen/m7_knot_grid.txt (test:
+  /// ToppraTest.KnotGridKeepsTheLimitsWhereWaypointsAreClose).
   /// Throws std::invalid_argument if intervals < 1 or min_stages < 1.
   [[nodiscard]] std::vector<double> knotGrid(int intervals, int min_stages = 16) const;
 

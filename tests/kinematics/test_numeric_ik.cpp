@@ -15,7 +15,7 @@ namespace {
 
 using testing::cellXmlPath;
 
-// PLAN.md M1: converges within 100 iterations on >= 99% of reachable targets from random seeds.
+// M1 acceptance: converges within 100 iterations on >= 99% of reachable targets from random seeds.
 TEST(NumericIk, Acceptance_ConvergesFromRandomSeeds) {
   const RobotModel robot = RobotModel::fromXmlFile(cellXmlPath());
   const NumericIk ik(robot);

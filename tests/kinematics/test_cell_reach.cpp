@@ -1,4 +1,4 @@
-// The scenario generator enforces the literal PLAN.md rule "every box within the UR5e's 850 mm
+// The scenario generator enforces the literal rule "every box within the UR5e's 850 mm
 // reach" (grasp point within 0.85 m of the shoulder) and, in Simulation::create, the stronger
 // practical rule topDownGraspAcceptor(): a top-down suction grasp of every box has an analytic
 // IK solution inside the joint limits and away from singularities. This test generates 100

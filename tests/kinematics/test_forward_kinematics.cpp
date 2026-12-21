@@ -10,7 +10,7 @@ namespace {
 
 using testing::cellXmlPath;
 
-// PLAN.md M1: FK matches MuJoCo site/body poses within 1e-6 m and 1e-6 rad over 10,000 random
+// M1 acceptance: FK matches MuJoCo site/body poses within 1e-6 m and 1e-6 rad over 10,000 random
 // configurations. (bench/m1_acceptance runs the same function and saves the numbers.)
 TEST(ForwardKinematics, Acceptance_MatchesMujocoOn10000RandomConfigurations) {
   testing::MujocoReference reference(cellXmlPath());

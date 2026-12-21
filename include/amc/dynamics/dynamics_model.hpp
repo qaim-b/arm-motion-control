@@ -11,7 +11,7 @@
 // qfrc_passive). Both extras come from the MuJoCo model (Link::armature, Link::damping) and can be
 // switched off with DynamicsOptions. Dry friction (Link::frictionloss) is NOT modelled: in MuJoCo
 // it is a constraint, not a smooth force, and it belongs to the plant, not to the controller's
-// model (see docs/notes/M4-dynamics.md).
+// model.
 //
 // Algorithms (Featherstone, "Rigid Body Dynamics Algorithms", 2008; notation in spatial.hpp):
 //   inverseDynamics  RNEA, two passes over the chain (src/dynamics/rnea.cpp)

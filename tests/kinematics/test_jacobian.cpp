@@ -12,7 +12,7 @@ namespace {
 
 using testing::cellXmlPath;
 
-// PLAN.md M1: Jacobian matches central finite differences within 1e-6 (and MuJoCo's mj_jacSite).
+// M1 acceptance: Jacobian matches central finite differences within 1e-6 (and MuJoCo's mj_jacSite).
 TEST(Jacobian, Acceptance_MatchesCentralDifferencesAndMujoco) {
   testing::MujocoReference reference(cellXmlPath());
   const RobotModel robot = RobotModel::fromMujoco(reference.model());

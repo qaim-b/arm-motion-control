@@ -128,7 +128,7 @@ StageConstraints Toppra::stageConstraints(const JointPath& path, double s) const
                                               j};
   }
   if (dynamics_ != nullptr) {
-    // PLAN.md M5: c = RNEA(q, 0, 0), a = RNEA(q, 0, q') - c, b = RNEA(q, q', q'') - c.
+    // Torque coefficients: c = RNEA(q, 0, 0), a = RNEA(q, 0, q') - c, b = RNEA(q, q', q'') - c.
     const JointVector zero = JointVector::Zero();
     const JointVector c = dynamics_->rnea(q, zero, zero, 1.0);
     const JointVector a = dynamics_->rnea(q, zero, dq, 1.0) - c;

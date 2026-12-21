@@ -130,7 +130,7 @@ constexpr double kSettle = 0.2;  // s, hold before and after a grasp or release
 constexpr double kStartHold = 0.5;
 constexpr double kEndHold = 1.0;
 // TOPP-RA timing (M5).
-constexpr double kTorqueLimitScale = 0.9;  // headroom for feedback (docs/notes/M6-control.md)
+constexpr double kTorqueLimitScale = 0.9;  // headroom for the feedback controller (M6)
 constexpr std::array<double, 4> kSubdivide{0.2, 0.1, 0.05, 0.025};  // rad, edge pieces
 constexpr double kCheckResolution = 1e-3;  // m, displacement bound between check samples
 // Control (M6 gains).

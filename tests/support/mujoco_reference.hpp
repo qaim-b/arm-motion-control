@@ -1,5 +1,5 @@
 #pragma once
-// MuJoCo as a reference implementation. Tests and benchmarks only (PLAN.md, Rules 1): core code
+// MuJoCo as a reference implementation. Tests and benchmarks only: core code
 // never calls mj_kinematics / mj_jac*.
 
 #include <memory>

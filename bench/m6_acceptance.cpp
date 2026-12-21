@@ -13,7 +13,7 @@
 //   m6_tracking.csv            per-cycle tool error of every controller/model on the path where
 //                              computed torque (nominal) has its largest error, and the applied
 //                              torque / limit of computed torque there (for scripts/plot_m6.py)
-// Exit code 0 only if the PLAN target holds: computed torque, nominal model, max tool error
+// Exit code 0 only if the M6 target holds: computed torque, nominal model, max tool error
 // < 5 mm.
 
 #include <array>
@@ -41,7 +41,7 @@ namespace {
 using namespace amc;
 using Clock = std::chrono::steady_clock;
 
-constexpr double kTargetMaxEe = 5e-3;  // m, PLAN.md M6
+constexpr double kTargetMaxEe = 5e-3;  // m, M6 target
 constexpr std::uint64_t kMismatchSeed = 3;
 
 struct Config {

@@ -61,7 +61,7 @@ struct KinematicLimits {
   ///   velocity     pi rad/s on every joint (UR5e datasheet: 180 deg/s on all six joints);
   ///   acceleration 15 rad/s^2 on joints 1-3, 25 rad/s^2 on the wrists. The datasheet and the
   ///                MuJoCo model give none; these are our choice, high enough that the torque
-  ///                limits matter with a heavy payload (see docs/notes/M5-topp-ra.md).
+  ///                limits matter with a heavy payload.
   [[nodiscard]] static KinematicLimits ur5e() noexcept;
 };
 

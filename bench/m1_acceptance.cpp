@@ -1,5 +1,5 @@
 // M1 acceptance runner: the same checks (same code, same seeds) as the GoogleTest acceptance
-// tests, at the PLAN sample counts, with the measured numbers written to files.
+// tests, at the full acceptance sample counts, with the measured numbers written to files.
 //
 //   m1_acceptance [out_dir=docs/results] [samples=10000]
 //

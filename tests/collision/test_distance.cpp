@@ -135,8 +135,8 @@ TEST(Distance, SeparatedByAgreesWithDistance) {
 }
 
 TEST(Distance, Acceptance_AgreesWithMujocoAndBruteForce) {
-  // PLAN.md M2: within 1e-4 m of a reference; yes/no agrees >= 99.99% when |d| > 1 mm.
-  // ctest runs 10,000 pairs; bench/m2_acceptance runs the PLAN's 100,000 (same seed).
+  // M2 acceptance: within 1e-4 m of a reference; yes/no agrees >= 99.99% when |d| > 1 mm.
+  // ctest runs 10,000 pairs; bench/m2_acceptance runs the full 100,000 (same seed).
   const testing::DistanceCheck c = testing::checkDistances(10000, 2);
   std::cout << testing::toJson(c) << "\n";
   EXPECT_TRUE(c.pass());

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The seed-0 kitchen run with M5 timing and M6 control, and the comparisons behind
-# docs/notes/M7-kitchen-run.md. Writes docs/results/kitchen/:
+# The seed-0 kitchen run with M5 timing and M6 control, and the timing, controller and plant
+# comparisons on the same plan. Writes docs/results/kitchen/:
 #   pick_place_run_seed0.txt            the default run (TOPP-RA, computed torque, realistic
 #                                       plant), the one the viewer bundle is exported from
 #   pick_place_run_seed0_<config>.txt   the same plan with another timing, controller or plant

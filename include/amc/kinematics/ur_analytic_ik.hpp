@@ -6,7 +6,7 @@
 //   joint 5 parallel to joint 1 and intersecting joint 4; joint 6 parallel to joint 2 and
 //   intersecting joint 5. This is the UR3/5/10/16 (CB3 and e-Series) layout.
 //
-// Method (details in docs/notes/M1-kinematics.md). Work in a frame C with z = joint-1 axis and
+// Method. Work in a frame C with z = joint-1 axis and
 // y = joint-2 axis at q = 0. Then the chain rotation factors as
 //   Rz(q1) * Ry(q2 + s3 q3 + s4 q4) * Rz(s5 q5) * Ry(s6 q6) * R_tip0        (s_i = +-1 axis signs)
 //   1. W = intersection of axes 5 and 6 is fixed in the tip frame, so W follows from the target.

@@ -1,5 +1,5 @@
 #pragma once
-// M1 acceptance checks (PLAN.md, M1), shared by the GoogleTest suite and bench/m1_acceptance,
+// M1 acceptance checks, shared by the GoogleTest suite and bench/m1_acceptance,
 // so the numbers in docs/results come from exactly the code that ctest runs.
 
 #include <array>

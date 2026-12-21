@@ -1,4 +1,4 @@
-// M2 acceptance runner: the PLAN checks for collision checking, at the PLAN sample counts, with
+// M2 acceptance runner: the collision-checking acceptance checks, at the full sample counts, with
 // the measured numbers written to files.
 //
 //   m2_acceptance [out_dir=docs/results] [pairs=100000]

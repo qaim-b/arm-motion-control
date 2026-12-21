@@ -1,4 +1,4 @@
-// Displacement bound for edge checking (docs/notes/M2-collision.md, "Edge checking").
+// Displacement bound for edge checking (used by path_check.hpp).
 //
 // A point p moved by joints 0..5 has velocity v = sum_i qdot_i u_i x (p - a_i), where u_i is the
 // unit axis of joint i and a_i a point on it. Hence |v| <= sum_i |qdot_i| dist(p, axis_i). On a

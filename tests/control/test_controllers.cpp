@@ -1,5 +1,5 @@
 // Joint controllers and the velocity estimator: closed-form behaviour on an ideal plant, and the
-// PLAN.md M6 target on the realistic plant (bench/m6_acceptance saves the full table).
+// M6 target on the realistic plant (bench/m6_acceptance saves the full table).
 
 #include <cmath>
 #include <random>
@@ -152,7 +152,7 @@ TEST_F(ControlTest, ComputedTorqueOnTheIdealPlantLeavesOnlyTheHalfSampleLag) {
   }
 }
 
-// PLAN.md M6: computed torque keeps the max tool error below 5 mm with the nominal model, on the
+// M6 acceptance: computed torque keeps the max tool error below 5 mm with the nominal model, on the
 // benchmark trajectories at full TOPP-RA speed, with friction, damping, encoder noise, a
 // one-cycle delay and torque saturation in the plant.
 TEST_F(ControlTest, Acceptance_ComputedTorqueKeepsTheToolWithin5mm) {

@@ -31,7 +31,7 @@ class DynamicsTest : public ::testing::Test {
   RobotModel robot = RobotModel::fromXmlFile(cellXmlPath());
 };
 
-// PLAN.md M4: RNEA matches mj_inverse within 1e-6 N m over 10,000 random (q, qd, qdd), with and
+// M4 acceptance: RNEA matches mj_inverse within 1e-6 N m over 10,000 random (q, qd, qdd), with and
 // without payload. bench/m4_acceptance runs the same functions and saves the numbers.
 TEST_F(DynamicsTest, Acceptance_RneaMatchesMujocoInverseWithoutPayload) {
   MujocoDynamics reference(loadCell(), robot);
@@ -51,7 +51,7 @@ TEST_F(DynamicsTest, Acceptance_RneaMatchesMujocoInverseWithPayload) {
   EXPECT_TRUE(check.pass()) << testing::toJson(check);
 }
 
-// PLAN.md M4: mass matrix matches MuJoCo's full M within 1e-9 and is symmetric positive definite.
+// M4: mass matrix matches MuJoCo's full M within 1e-9 and is symmetric positive definite.
 TEST_F(DynamicsTest, Acceptance_MassMatrixMatchesMujocoAndIsSpd) {
   MujocoDynamics reference(loadCell(), robot);
   const DynamicsModel model(robot);

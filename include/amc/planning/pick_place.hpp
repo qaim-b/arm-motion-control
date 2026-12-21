@@ -14,7 +14,7 @@
 // the transfer plans to all of them at once (a goal set), so the planner picks the spot it
 // reaches. If a level has no feasible candidate or the transfer fails, the next level is tried.
 //
-// For each item, eight steps (PLAN.md): approach, descend, grasp, lift, transit, descend,
+// For each item, eight steps: approach, descend, grasp, lift, transit, descend,
 // release, retreat. They become six segments; grasp and release are actions at the end of a
 // segment:
 //   kApproach  free transit to the pre-grasp (RRT-Connect to a goal set, then shortcuts)

@@ -1,6 +1,6 @@
 /* The robot's front screen, styled like the control panel of a kitchen appliance: a concrete
    ground, linen keys you press, graphite type, one red STOP key. No accent hue, no shadows, no
-   gradients. Palette and contrast are in docs/notes/kitchen-helper.md:
+   gradients. Palette and contrast:
      Concrete #D9DBD7 ground, Aluminium #B9BDB8 frames, Rule grey #9DA19B lines,
      Linen #EDE8DE keys only (bottom edge #B9AE9C), Graphite #2E302D text and the selected
      state, Secondary #4A4C48 small text on Linen only, Stop #CD0202 STOP and stopped/errors

@@ -1,9 +1,9 @@
 #pragma once
-// M2 acceptance checks (PLAN.md, M2), shared by the GoogleTest suite and bench/m2_acceptance.
+// M2 acceptance checks, shared by the GoogleTest suite and bench/m2_acceptance.
 //
 // References for the distance check:
-//   * MuJoCo 4.1's own mj_geomDistance on sphere / capsule / box geoms (allowed as a test
-//     reference by PLAN.md, Rules 1);
+//   * MuJoCo 4.1's own mj_geomDistance on sphere / capsule / box geoms (its collision functions
+//     are references in tests only, never called by core code);
 //   * an independent brute-force reference: golden-section minimisation of convex 1D
 //     distance functions (point-segment, segment-segment, segment-box; box-box as the minimum
 //     over the 24 box edges), written without any of src/collision.

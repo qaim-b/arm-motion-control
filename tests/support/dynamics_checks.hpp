@@ -1,8 +1,8 @@
 #pragma once
-// M4 acceptance checks (PLAN.md, M4) and the MuJoCo dynamics reference, shared by the GoogleTest
+// M4 acceptance checks and the MuJoCo dynamics reference, shared by the GoogleTest
 // suite (tests/dynamics) and bench/m4_acceptance, so the saved numbers come from the code ctest
 // runs. MuJoCo's own dynamics (mj_inverse, mj_fullM, mj_forward) are used here as references
-// only (PLAN.md, Rules 1).
+// only; core code never calls them.
 
 #include <array>
 #include <cstdint>

@@ -19,7 +19,6 @@ namespace amc::testing {
 /// damping ratio 1, and the velocity filter's cut-off. 80 rad/s is chosen from the gain sweep in
 /// docs/results/m6_gain_sweep.csv: the highest tried at which PD + gravity, with the same wn, does
 /// not saturate (it does at 100 and above), so both controllers are compared at one bandwidth.
-/// See docs/notes/M6-control.md.
 inline constexpr double kControlNaturalFrequency = 80.0;
 inline constexpr double kVelocityCutoffHz = 100.0;
 

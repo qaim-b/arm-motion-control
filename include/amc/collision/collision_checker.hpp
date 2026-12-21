@@ -24,8 +24,8 @@
 // The checker also maintains the displacement bound used for edge checking (path_check.hpp):
 //   any point of the robot (including the grasped box) moves at most
 //   sum_i R_i |dq_i|  for a straight joint-space step dq.
-// R_i is derived from link lengths when the geometry changes; see displacement_bound.cpp and
-// docs/notes/M2-collision.md for the derivation.
+// R_i is derived from link lengths when the geometry changes; see displacement_bound.cpp for
+// the derivation.
 
 #include <array>
 #include <cstdint>

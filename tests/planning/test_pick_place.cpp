@@ -1,4 +1,4 @@
-// Pick-place sequencer. ctest plans a 4-item scenario (Debug/sanitizer friendly); the PLAN's
+// Pick-place sequencer. ctest plans a 4-item scenario (Debug/sanitizer friendly); the
 // full sequence on 20 seeds runs in bench/m3_sequence.
 
 #include <iostream>

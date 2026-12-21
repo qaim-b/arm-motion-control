@@ -17,7 +17,7 @@ with toppra:
   solver      TOPPRA(..., gridpoints = our grid, solver_wrapper="seidel",
               parametrizer="ParametrizeConstAccel"), sd_start = sd_end = 0
 
-Acceptance (PLAN.md M5): our duration within 2% of toppra's on the 20 reference paths. The
+Acceptance (M5): our duration within 2% of toppra's on the 20 reference paths. The
 payload runs and the payload demonstration path are reported too.
 
 Run inside the dev container (bench/run_m4_m5.sh does this, after installing toppra with pip):
@@ -39,7 +39,7 @@ import toppra
 import toppra.algorithm
 import toppra.constraint as constraint
 
-TOLERANCE = 0.02  # PLAN.md M5: duration within 2%
+TOLERANCE = 0.02  # M5 acceptance: duration within 2%
 
 
 class MujocoInverseDynamics:

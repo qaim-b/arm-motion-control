@@ -1,5 +1,5 @@
 // TOPP-RA: closed-form cases, structural properties of the solution, the torque coefficients,
-// and the PLAN.md M5 acceptance checks on the 20 reference paths (the comparison with the Python
+// and the M5 acceptance checks on the 20 reference paths (the comparison with the Python
 // toppra package is in scripts/m5_toppra_compare.py, run by bench/run_m4_m5.sh).
 
 #include <algorithm>
@@ -225,7 +225,7 @@ TEST_F(ToppraTest, RejectsDampingAndBadInput) {
             ToppraStatus::kInvalidGrid);
 }
 
-// PLAN.md M5: no 1 kHz sample violates a limit by more than 1%, checked with our RNEA; faster
+// M5 acceptance: no 1 kHz sample violates a limit by more than 1%, checked with our RNEA; faster
 // than the per-segment trapezoidal baseline; with a 4 kg payload the torque limits become active
 // and the motion slows down. bench/m5_acceptance runs the same checks and saves the numbers.
 TEST_F(ToppraTest, Acceptance_ReferencePathsRespectLimitsAndBeatTheBaseline) {
@@ -257,7 +257,7 @@ TEST_F(ToppraTest, Acceptance_ReferencePathsRespectLimitsAndBeatTheBaseline) {
 }
 
 // Three waypoints close together with a turn at the middle one, between two long edges (the
-// shape of seed 0's transfer 45 in the kitchen run, docs/notes/M7-kitchen-run.md). The knot
+// shape of seed 0's transfer 45 in the kitchen run). The knot
 // between the two short intervals gets q'' of about 1.5 |D_k - D_k-1| / h, huge for a short h.
 // q'' is piecewise linear, so the peak is at the knot. A uniform grid steps over it and the
 // timing exceeds the limits there; SplinePath::knotGrid puts the knots on the grid and the
@@ -312,7 +312,7 @@ TEST_F(ToppraTest, KnotGridKeepsTheLimitsWhereWaypointsAreClose) {
               uniform.maxRatio(), knots.maxRatio(), grid.size() - 1);
 }
 
-// PLAN.md M5: with a 4 kg payload the torque limits become active and the trajectory slows down.
+// M5 acceptance: with a 4 kg payload the torque limits become active and the trajectory slows down.
 // Shown on the depalletising lift (testing::payloadDemoPath); the phase plane is plotted from
 // bench/m5_acceptance's output.
 TEST_F(ToppraTest, Acceptance_PayloadMakesTorqueLimitsActiveAndSlowsTheLift) {

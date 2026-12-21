@@ -7,7 +7,7 @@
 // checked pair farther apart than `margin`. Any configuration on the edge is within half a step
 // of a sample, i.e. no point (and no point relative to another robot part) has moved more than
 // D(b - a) / (2n) <= margin from where it was at that sample, so every distance stays > 0 along
-// the whole edge (proof in docs/notes/M2-collision.md). Samples are visited coarse to fine
+// the whole edge. Samples are visited coarse to fine
 // (midpoint first) so that colliding edges are rejected early.
 //
 // Path check (checkPath / isPathCollisionFree): samples a path so that D between consecutive
