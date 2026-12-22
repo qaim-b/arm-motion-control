@@ -43,7 +43,7 @@ python3 scripts/export_viewer.py --model $R/cell_seed0.mjb --log $R/run_seed0.cs
 # on the host, in viewer/
 npm install
 npm run dev                      # http://localhost:5173/
-npm run build                    # dist/ for GitHub Pages (base /arm-motion-control/)
+npm run build                    # dist/ served under /arm-motion-control/ (what the smoke tests use)
 npm run build:root               # dist/ for a host that serves the viewer at / (base /)
 npm run mock                     # mock live server on ws://localhost:8765
                                  # then http://localhost:5173/?live

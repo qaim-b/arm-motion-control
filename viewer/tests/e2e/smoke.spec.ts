@@ -35,7 +35,7 @@ test('recorded run: loads, plays, scrubs, toggles a layer, no console errors', a
   await page.goto('./');
   await ready(page);
   await expect(page.locator('.run-title')).toHaveText(
-    'Groceries onto the shelves, seed 0 (TOPP-RA, computed torque)',
+    'Kitchen helper: rice, tea and cereal fetched to the counter',
   );
   await expect(page.locator('table.strips tbody tr')).toHaveCount(6);
   const start = await viewer(page);

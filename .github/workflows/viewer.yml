@@ -1,0 +1,47 @@
+# Builds the browser viewer (viewer/) with the committed run bundles in viewer/public/data and runs
+# its unit and smoke tests. The public copy is built from viewer/vercel.json (npm run build:root).
+# Bundles are exported offline with scripts/export_viewer.py (see viewer/FORMAT.md) and committed;
+# this workflow does not run MuJoCo.
+name: Viewer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'viewer/**'
+      - '.github/workflows/viewer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: viewer
+    env:
+      VIEWER_BASE: /${{ github.event.repository.name }}/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: viewer/package-lock.json
+
+      - run: npm ci
+
+      - name: Unit tests (format parsing, timeline, live source)
+        run: npm test
+
+      - name: Build (typecheck + vite build)
+        run: npm run build
+
+      - name: Smoke test (Playwright, headless Chromium)
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:e2e
